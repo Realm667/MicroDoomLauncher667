@@ -6,12 +6,12 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <RootNamespace>QZDL4</RootNamespace>
-    <AssemblyName>Micro Doom Launcher 667</AssemblyName>
+    <AssemblyName>MicroDoomLauncher667</AssemblyName>
     <Product>Micro Doom Launcher 667</Product>
     <Description>Micro Doom Launcher 667</Description>
     <AssemblyTitle>Micro Doom Launcher 667</AssemblyTitle>
     <NeutralLanguage>en</NeutralLanguage>
-    <Version>1.1.1</Version>
+    <Version>1.2.0</Version>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\MicroDoomLauncher667.ico</ApplicationIcon>
   </PropertyGroup>

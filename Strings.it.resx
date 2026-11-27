@@ -212,4 +212,13 @@
   <data name="Flag2_27" xml:space="preserve"><value>Invisibilità alla ricomparsa</value></data>
   <data name="DetectedVersionHint" xml:space="preserve"><value>Rilevata nel file.</value></data>
   <data name="ManualVersionHint" xml:space="preserve"><value>Inserisci la versione se la conosci. Svuota il campo per tornare al rilevamento automatico.</value></data>
+  <data name="UpdateTitle" xml:space="preserve"><value>Aggiornamento del launcher</value></data>
+  <data name="UpdateAvailable" xml:space="preserve"><value>La versione {0} è disponibile. Il launcher si riavvierà dopo l’installazione.</value></data>
+  <data name="UpdateNow" xml:space="preserve"><value>Aggiorna ora</value></data>
+  <data name="UpdateLater" xml:space="preserve"><value>Ricordamelo più tardi</value></data>
+  <data name="UpdateSkip" xml:space="preserve"><value>Salta questa versione</value></data>
+  <data name="UpdateDownloading" xml:space="preserve"><value>Download della versione {0}…</value></data>
+  <data name="UpdateError" xml:space="preserve"><value>Impossibile installare l’aggiornamento. {0}</value></data>
+  <data name="UpdateExpectedExe" xml:space="preserve"><value>Avvia {0} per installare l’aggiornamento.</value></data>
+  <data name="UpdateInvalidPackage" xml:space="preserve"><value>GitHub ha fornito un pacchetto di aggiornamento non valido.</value></data>
 </root>

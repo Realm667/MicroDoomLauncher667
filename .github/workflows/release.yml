@@ -42,7 +42,7 @@ jobs:
           $asset = Join-Path $env:RUNNER_TEMP $assetName
           dotnet publish QZDL4.csproj -c Release -r win-x64 -p:SelfContained=false -p:PublishSelfContained=false -p:PublishSingleFile=true -p:DebugType=None -o $publish
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          Compress-Archive -LiteralPath (Join-Path $publish 'Micro Doom Launcher 667.exe') -DestinationPath $asset
+          Compress-Archive -LiteralPath (Join-Path $publish 'MicroDoomLauncher667.exe') -DestinationPath $asset
 
           $existing = gh release view $tag --repo $env:GITHUB_REPOSITORY --json assets --jq '.assets[].name'
           $releaseExists = $LASTEXITCODE -eq 0

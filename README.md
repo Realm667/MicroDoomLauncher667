@@ -22,9 +22,11 @@ Bei unbekannter Version kannst du in der Bibliothek über **Edit → Version** e
 ## Profile und Einstellungen
 
 - **Profile** öffnet und speichert `.zdl`-Profile und importiert oder exportiert die Bibliothek mit den Startoptionen als QZDL-`.ini`. `.zdl`-Profile ordnen Port und IWAD über deren Anzeigenamen zu.
-- **Einstellungen** enthält globale Startparameter, die automatische Wiederherstellung der Mod-Liste und Explorer-Zuordnungen für den aktuellen Windows-Benutzer. Lokale Einstellungen liegen unter `%LOCALAPPDATA%\QZDL4\settings.json`. Beim ersten Start lässt sich eine `zdl.ini` neben der EXE automatisch einlesen.
-- Die bestehenden Einstellungen und Dateizuordnungen werden erkannt. Unter **Settings → File associations** lässt sich der Explorer-Eintrag auf die neu benannte EXE umstellen.
+- **Einstellungen** enthält globale Startparameter, die automatische Wiederherstellung der Mod-Liste und Explorer-Zuordnungen für den aktuellen Windows-Benutzer. Die `settings.json` liegt direkt neben `MicroDoomLauncher667.exe`. Kopiere beide Dateien, um die Einstellungen mitzunehmen.
+- Beim ersten Start übernimmt der Launcher `%LOCALAPPDATA%\QZDL4\settings.json`, wenn neben der EXE noch keine `settings.json` liegt. Findet er auch im alten Verzeichnis keine Einstellungen, kann er eine `zdl.ini` neben der EXE einlesen. Eine bestehende Explorer-Zuordnung auf die frühere EXE im selben Ordner wird aktualisiert.
 - `.ini`, `.zdl` und Mod-Pfade lassen sich auch beim Aufruf als Argumente übergeben. Bei aktiviertem Direktstart startet ein übergebener `.zdl`-Aufruf nach erfolgreichem Laden des Profils den Port sofort.
+
+Beim Start prüft der Launcher, ob auf GitHub eine neue stabile Version bereitsteht. **Jetzt aktualisieren** lädt und prüft das Paket, installiert die EXE und startet den Launcher neu. **Später erinnern** fragt beim nächsten Start erneut. **Version überspringen** merkt sich diese Version.
 
 | Taste | Aktion |
 | --- | --- |
@@ -42,6 +44,6 @@ dotnet build -c Release
 dotnet publish -c Release -r win-x64 -p:SelfContained=false -p:PublishSelfContained=false -p:PublishSingleFile=true -p:DebugType=None -o bin/MicroDoomLauncher667-win-x64
 ```
 
-Ein Git-Tag wie `v1.1.1` veröffentlicht das passende Windows-x64-Paket auf GitHub. Die Tag-Version muss mit `<Version>` im Projekt übereinstimmen.
+Ein Git-Tag wie `v1.2.0` veröffentlicht das passende Windows-x64-Paket auf GitHub. Die Tag-Version muss mit `<Version>` im Projekt übereinstimmen.
 
 Der Funktionsumfang und die Dateiformate orientieren sich an [QZDL 3.1.1 im Internet Archive](https://archive.org/details/qzdl-3-1.1) und am [Quellstand von lcferrum](https://github.com/lcferrum/qzdl/tree/3-1.1). Als Gestaltungsreferenz dient [Doom Launcher 667](https://www.realm667.com/projects/tools/doom-launcher).

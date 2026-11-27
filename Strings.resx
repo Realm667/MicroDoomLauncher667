@@ -212,4 +212,13 @@
   <data name="Flag2_27" xml:space="preserve"><value>Invisibility after respawn</value></data>
   <data name="DetectedVersionHint" xml:space="preserve"><value>Detected from the file.</value></data>
   <data name="ManualVersionHint" xml:space="preserve"><value>Enter a version if known. Clear the field to return to automatic detection.</value></data>
+  <data name="UpdateTitle" xml:space="preserve"><value>Launcher update</value></data>
+  <data name="UpdateAvailable" xml:space="preserve"><value>Version {0} is available. The launcher will restart after installation.</value></data>
+  <data name="UpdateNow" xml:space="preserve"><value>Update now</value></data>
+  <data name="UpdateLater" xml:space="preserve"><value>Remind me later</value></data>
+  <data name="UpdateSkip" xml:space="preserve"><value>Skip this version</value></data>
+  <data name="UpdateDownloading" xml:space="preserve"><value>Downloading version {0}…</value></data>
+  <data name="UpdateError" xml:space="preserve"><value>The update could not be installed. {0}</value></data>
+  <data name="UpdateExpectedExe" xml:space="preserve"><value>Run {0} to install the update.</value></data>
+  <data name="UpdateInvalidPackage" xml:space="preserve"><value>GitHub supplied an invalid update package.</value></data>
 </root>

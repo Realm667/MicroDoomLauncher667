@@ -12,7 +12,7 @@ internal sealed class LauncherDialog : Window
     private readonly StackPanel actions;
     public StackPanel Form { get; } = new();
 
-    public LauncherDialog(Window owner, string title, double width = 460, string? accept = "Apply", bool acceptByDefault = true)
+    public LauncherDialog(Window owner, string title, double width = 460, string? accept = "Apply", bool acceptByDefault = true, string? cancel = null)
     {
         Owner = owner;
         Title = title;
@@ -36,7 +36,7 @@ internal sealed class LauncherDialog : Window
         actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new(0, 12, 0, 0) };
         DockPanel.SetDock(actions, Dock.Bottom);
         root.Children.Add(actions);
-        var close = new Button { Content = T(accept is null ? "Close" : "Cancel"), IsCancel = true, IsDefault = !acceptByDefault || accept is null, MinWidth = 87 };
+        var close = new Button { Content = T(cancel ?? (accept is null ? "Close" : "Cancel")), IsCancel = true, IsDefault = !acceptByDefault || accept is null, MinWidth = 87 };
         actions.Children.Add(close);
         if (accept is not null)
         {

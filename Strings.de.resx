@@ -212,4 +212,13 @@
   <data name="Flag2_27" xml:space="preserve"><value>Unsichtbarkeit nach Respawn</value></data>
   <data name="DetectedVersionHint" xml:space="preserve"><value>Aus der Datei erkannt.</value></data>
   <data name="ManualVersionHint" xml:space="preserve"><value>Trage die Version ein, sofern sie bekannt ist. Ein leeres Feld aktiviert wieder die automatische Erkennung.</value></data>
+  <data name="UpdateTitle" xml:space="preserve"><value>Launcher-Update</value></data>
+  <data name="UpdateAvailable" xml:space="preserve"><value>Version {0} ist verfügbar. Der Launcher startet nach der Installation neu.</value></data>
+  <data name="UpdateNow" xml:space="preserve"><value>Jetzt aktualisieren</value></data>
+  <data name="UpdateLater" xml:space="preserve"><value>Später erinnern</value></data>
+  <data name="UpdateSkip" xml:space="preserve"><value>Version überspringen</value></data>
+  <data name="UpdateDownloading" xml:space="preserve"><value>Version {0} wird heruntergeladen …</value></data>
+  <data name="UpdateError" xml:space="preserve"><value>Das Update konnte nicht installiert werden. {0}</value></data>
+  <data name="UpdateExpectedExe" xml:space="preserve"><value>Starte {0}, um das Update zu installieren.</value></data>
+  <data name="UpdateInvalidPackage" xml:space="preserve"><value>GitHub hat ein ungültiges Updatepaket bereitgestellt.</value></data>
 </root>

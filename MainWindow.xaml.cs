@@ -33,13 +33,15 @@ public partial class MainWindow : Window
     private bool closing;
     private bool stateReadable = true;
     private bool saveOnClose = true;
+    private string? skippedUpdateVersion;
+    private readonly CancellationTokenSource updateCancellation = new();
     private CancellationTokenSource? mapScan;
     private readonly CancellationTokenSource versionScans = new();
     private readonly SemaphoreSlim versionSlots = new(2);
     private bool? numberedIwad;
     private string? scannedIwad;
 
-    public MainWindow(string[] startupArgs)
+    public MainWindow(string[] startupArgs, bool checkForUpdates = true)
     {
         Use("en");
         InitializeComponent();
@@ -75,7 +77,57 @@ public partial class MainWindow : Window
         }
         if (loaded)
             SetReadyStatus();
-        ContentRendered += (_, _) => OpenStartupFiles(startupArgs);
+        ContentRendered += Startup;
+
+        async void Startup(object? sender, EventArgs args)
+        {
+            ContentRendered -= Startup;
+            OpenStartupFiles(startupArgs);
+            if (!closing && checkForUpdates)
+                await CheckForUpdatesAsync();
+        }
+    }
+
+    private async Task CheckForUpdatesAsync()
+    {
+        LauncherUpdates.AvailableUpdate? update;
+        var cancellationToken = updateCancellation.Token;
+        try { update = await LauncherUpdates.CheckAsync(skippedUpdateVersion, cancellationToken); }
+        catch (Exception error) when (LauncherUpdates.IsUpdateError(error) || error is OperationCanceledException) { return; }
+        if (closing || update is null)
+            return;
+
+        var dialog = new LauncherDialog(this, T("UpdateTitle"), 520, accept: null, cancel: "UpdateLater");
+        dialog.Form.Children.Add(new TextBlock { Text = T("UpdateAvailable", update.Version), TextWrapping = TextWrapping.Wrap });
+        var skip = false;
+        dialog.AddButton(T("UpdateSkip"), () => { skip = true; dialog.DialogResult = false; });
+        dialog.AddButton(T("UpdateNow"), () => dialog.DialogResult = true);
+        var download = dialog.ShowDialog() == true;
+        if (skip)
+        {
+            skippedUpdateVersion = update.Version.ToString();
+            if (stateReadable)
+                Run(() => StateStore.Save(CaptureSettings(persist: true)));
+        }
+        if (!download || closing)
+            return;
+
+        SetStatus(T("UpdateDownloading", update.Version));
+        try
+        {
+            await LauncherUpdates.DownloadAndScheduleAsync(update, Code, () =>
+            {
+                if (stateReadable)
+                    StateStore.Save(CaptureSettings(persist: true));
+            }, cancellationToken);
+            saveOnClose = false;
+            Close();
+        }
+        catch (OperationCanceledException) when (closing) { }
+        catch (Exception error) when (LauncherUpdates.IsUpdateError(error) || error is OperationCanceledException)
+        {
+            SetStatus(T("UpdateError", error.Message), true);
+        }
     }
 
     private void ConfigureLibrary(LibraryPanel panel, bool ports)
@@ -596,7 +648,7 @@ public partial class MainWindow : Window
             ShowPaths = PathsVisible, RememberMods = remember, TransparentLaunch = TransparentLaunch.IsChecked == true,
             Width = bounds.Width > 0 ? bounds.Width : Width, Height = bounds.Height > 0 ? bounds.Height : Height,
             Left = double.IsFinite(bounds.Left) ? bounds.Left : null, Top = double.IsFinite(bounds.Top) ? bounds.Top : null,
-            PickerDirectories = pickerDirectories
+            PickerDirectories = pickerDirectories, SkippedUpdateVersion = skippedUpdateVersion
         };
     }
 
@@ -616,6 +668,7 @@ public partial class MainWindow : Window
         RememberMods.IsChecked = state.RememberMods;
         TransparentLaunch.IsChecked = state.TransparentLaunch;
         pickerDirectories = state.PickerDirectories;
+        skippedUpdateVersion = state.SkippedUpdateVersion;
         if (state.Width >= MinWidth && state.Width <= SystemParameters.VirtualScreenWidth)
             Width = state.Width;
         if (state.Height >= MinHeight && state.Height <= SystemParameters.VirtualScreenHeight)
@@ -708,7 +761,7 @@ public partial class MainWindow : Window
         ApplySettings(incoming with
         {
             Language = current.Language, Width = current.Width, Height = current.Height, Left = current.Left, Top = current.Top,
-            PickerDirectories = pickerDirectories
+            PickerDirectories = pickerDirectories, SkippedUpdateVersion = current.SkippedUpdateVersion
         });
         stateReadable = true;
         SetStatus(T("ConfigImported", Path.GetFileName(path)));
@@ -940,6 +993,7 @@ public partial class MainWindow : Window
             }
         }
         closing = true;
+        updateCancellation.Cancel();
         mapScan?.Cancel();
         versionScans.Cancel();
     }

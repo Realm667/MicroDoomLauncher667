@@ -212,4 +212,13 @@
   <data name="Flag2_27" xml:space="preserve"><value>Invisibilité à la réapparition</value></data>
   <data name="DetectedVersionHint" xml:space="preserve"><value>Détectée dans le fichier.</value></data>
   <data name="ManualVersionHint" xml:space="preserve"><value>Saisissez la version si vous la connaissez. Videz le champ pour réactiver la détection automatique.</value></data>
+  <data name="UpdateTitle" xml:space="preserve"><value>Mise à jour du lanceur</value></data>
+  <data name="UpdateAvailable" xml:space="preserve"><value>La version {0} est disponible. Le lanceur redémarrera après l’installation.</value></data>
+  <data name="UpdateNow" xml:space="preserve"><value>Mettre à jour</value></data>
+  <data name="UpdateLater" xml:space="preserve"><value>Me le rappeler plus tard</value></data>
+  <data name="UpdateSkip" xml:space="preserve"><value>Ignorer cette version</value></data>
+  <data name="UpdateDownloading" xml:space="preserve"><value>Téléchargement de la version {0}…</value></data>
+  <data name="UpdateError" xml:space="preserve"><value>La mise à jour n’a pas pu être installée. {0}</value></data>
+  <data name="UpdateExpectedExe" xml:space="preserve"><value>Lancez {0} pour installer la mise à jour.</value></data>
+  <data name="UpdateInvalidPackage" xml:space="preserve"><value>GitHub a fourni un paquet de mise à jour invalide.</value></data>
 </root>

@@ -1,5 +1,6 @@
 using System.IO;
 using System.ComponentModel;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using static QZDL4.Localization;
@@ -74,6 +75,7 @@ public sealed record LauncherState
     public List<LibraryEntry> Iwads { get; init; } = [];
     public LaunchProfile Profile { get; init; } = new();
     public string Language { get; init; } = "en";
+    public string? SkippedUpdateVersion { get; init; }
     public string AlwaysArguments { get; init; } = "";
     public bool CloseOnLaunch { get; init; }
     public bool ShowPaths { get; init; }
@@ -90,14 +92,36 @@ internal static class StateStore
 {
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
 
-    internal static string Path => System.IO.Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "QZDL4", "settings.json");
+    internal static string Path => System.IO.Path.Combine(AppContext.BaseDirectory, "settings.json");
 
-    public static LauncherState Load()
+    public static LauncherState Load() => Load(Path, System.IO.Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "QZDL4", "settings.json"));
+
+    internal static LauncherState Load(string path, string legacyPath)
     {
-        if (!File.Exists(Path))
+        if (File.Exists(path))
+            return Parse(File.ReadAllText(path));
+        if (!File.Exists(legacyPath))
             return new();
-        var state = JsonSerializer.Deserialize<LauncherState>(File.ReadAllText(Path), JsonOptions);
+
+        var contents = File.ReadAllBytes(legacyPath);
+        using var reader = new StreamReader(new MemoryStream(contents));
+        var state = Parse(reader.ReadToEnd());
+        try
+        {
+            WriteAtomically(path, contents, overwrite: false);
+            return state;
+        }
+        catch (IOException) when (File.Exists(path))
+        {
+            // Another launcher instance initialized the portable settings first.
+            return Parse(File.ReadAllText(path));
+        }
+    }
+
+    private static LauncherState Parse(string contents)
+    {
+        var state = JsonSerializer.Deserialize<LauncherState>(contents, JsonOptions);
         if (state?.Profile?.Session is null || state.Ports is null || state.Iwads is null ||
             state.Profile.Mods is null || state.PickerDirectories is null)
             throw new InvalidDataException(T("IncompleteSettings"));
@@ -106,15 +130,18 @@ internal static class StateStore
 
     public static void Save(LauncherState state) => Write(Path, JsonSerializer.Serialize(state, JsonOptions));
 
-    internal static void Write(string path, string content)
+    internal static void Write(string path, string content) =>
+        WriteAtomically(path, Encoding.UTF8.GetBytes(content), overwrite: true);
+
+    private static void WriteAtomically(string path, ReadOnlySpan<byte> content, bool overwrite)
     {
         var directory = System.IO.Path.GetDirectoryName(System.IO.Path.GetFullPath(path))!;
         Directory.CreateDirectory(directory);
         var temporary = System.IO.Path.Combine(directory, $".qzdl4-{Guid.NewGuid():N}.tmp");
         try
         {
-            File.WriteAllText(temporary, content);
-            File.Move(temporary, path, overwrite: true);
+            File.WriteAllBytes(temporary, content);
+            File.Move(temporary, path, overwrite);
         }
         finally
         {
