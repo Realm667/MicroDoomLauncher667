@@ -60,7 +60,7 @@
   <data name="LaunchBehavior" xml:space="preserve"><value>Launch behavior</value></data>
   <data name="AlwaysArguments" xml:space="preserve"><value>Always append these launch arguments</value></data>
   <data name="CloseOnLaunch" xml:space="preserve"><value>Close the launcher after a successful launch</value></data>
-  <data name="RememberMods" xml:space="preserve"><value>Restore the mod list on next startup</value></data>
+  <data name="RememberMods" xml:space="preserve"><value>Restore mod lists on next startup</value></data>
   <data name="ShowPaths" xml:space="preserve"><value>Show full paths in lists</value></data>
   <data name="TransparentLaunch" xml:space="preserve"><value>Launch ZDL profiles immediately when opened in Explorer</value></data>
   <data name="Associations" xml:space="preserve"><value>File associations</value></data>
@@ -120,7 +120,7 @@
   <data name="ProfileSaved" xml:space="preserve"><value>Profile saved · {0}</value></data>
   <data name="ConfigImported" xml:space="preserve"><value>Configuration imported · {0}</value></data>
   <data name="ConfigSaved" xml:space="preserve"><value>Configuration saved · {0}</value></data>
-  <data name="ResetPrompt" xml:space="preserve"><value>Reset the library, launch profile, and settings?</value></data>
+  <data name="ResetPrompt" xml:space="preserve"><value>Reset the library, launch tabs, recent files, and settings?</value></data>
   <data name="ChooseAssociations" xml:space="preserve"><value>Select the file types that should show {0} under “Open with”.</value></data>
   <data name="AssociationsUpdated" xml:space="preserve"><value>File associations updated.</value></data>
   <data name="NoPort" xml:space="preserve"><value>Add a source port in the library.</value></data>
@@ -221,4 +221,14 @@
   <data name="UpdateError" xml:space="preserve"><value>The update could not be installed. {0}</value></data>
   <data name="UpdateExpectedExe" xml:space="preserve"><value>Run {0} to install the update.</value></data>
   <data name="UpdateInvalidPackage" xml:space="preserve"><value>GitHub supplied an invalid update package.</value></data>
+  <data name="RecentMods" xml:space="preserve"><value>Recently used</value></data>
+  <data name="RecentModMissing" xml:space="preserve"><value>File or folder missing</value></data>
+  <data name="ClearRecentMods" xml:space="preserve"><value>Clear history</value></data>
+  <data name="LaunchTabs" xml:space="preserve"><value>Launch tabs</value></data>
+  <data name="NewLaunchTab" xml:space="preserve"><value>New tab</value></data>
+  <data name="RenameLaunchTab" xml:space="preserve"><value>Rename tab</value></data>
+  <data name="CloseLaunchTab" xml:space="preserve"><value>Close tab</value></data>
+  <data name="DefaultTabName" xml:space="preserve"><value>Tab {0}</value></data>
+  <data name="TabName" xml:space="preserve"><value>Tab name</value></data>
+  <data name="SettingsBusy" xml:space="preserve"><value>Another launcher instance is saving settings. Please try again.</value></data>
 </root>

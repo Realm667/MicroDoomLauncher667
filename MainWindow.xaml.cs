@@ -152,16 +152,8 @@ public partial class MainWindow : Window
         if (updating)
             return;
         if (e.Action == NotifyCollectionChangedAction.Remove && e.OldItems is not null)
-        {
-            var selected = ports ? portName : iwadName;
-            if (e.OldItems.OfType<LibraryEntry>().Any(entry => Same(entry.Name, selected)))
-            {
-                if (ports)
-                    portName = "";
-                else
-                    iwadName = "";
-            }
-        }
+            foreach (var entry in e.OldItems.OfType<LibraryEntry>())
+                UpdateTabAliases(ports, entry.Name, "");
         RefreshChoices();
         SetReadyStatus();
         if (!ports)
@@ -196,21 +188,20 @@ public partial class MainWindow : Window
 
     private void RefreshChoices()
     {
-        portName = FillChoice(PortChoice, PortsPanel.Entries, portName, T("SelectPort"), defaultFirst: true);
-        iwadName = FillChoice(IwadChoice, IwadsPanel.Entries, iwadName, T("EngineDefault"), defaultFirst: false);
+        portName = FillChoice(PortChoice, PortsPanel.Entries, portName, T("SelectPort"));
+        iwadName = FillChoice(IwadChoice, IwadsPanel.Entries, iwadName, T("EngineDefault"));
     }
 
-    private string FillChoice(ComboBox selector, IEnumerable<LibraryEntry> source, string name, string placeholder, bool defaultFirst)
+    private string FillChoice(ComboBox selector, IEnumerable<LibraryEntry> source, string name, string placeholder)
     {
         var entries = source.Select(entry => new LaunchChoice(entry.Name, entry.Name, entry)).ToList();
+        entries.Insert(0, new("", placeholder));
         var selected = entries.Find(entry => Same(entry.Alias, name));
         if (selected is null && name.Length > 0)
         {
             selected = new(name, T("MissingChoice", name));
             entries.Insert(0, selected);
         }
-        if (!defaultFirst || entries.Count == 0)
-            entries.Insert(0, new("", placeholder));
         selected ??= entries[0];
         var wasUpdating = updating;
         updating = true;
@@ -369,10 +360,7 @@ public partial class MainWindow : Window
         var index = panel.Entries.IndexOf(entry);
         if (index < 0)
             return;
-        if (ports && Same(portName, entry.Name))
-            portName = replacement.Name;
-        if (!ports && Same(iwadName, entry.Name))
-            iwadName = replacement.Name;
+        UpdateTabAliases(ports, entry.Name, replacement.Name);
         panel.Entries[index] = replacement;
         panel.Select(replacement);
         if (stateReadable && (entry.ManualVersion != replacement.ManualVersion || (!samePath && replacement.ManualVersion is not null)))
@@ -391,10 +379,56 @@ public partial class MainWindow : Window
             AddMods([directory]);
     });
 
+    private void OpenRecentModsMenu(object sender, RoutedEventArgs e) => Run(() =>
+    {
+        RecentModsMenu.Items.Clear();
+        RecentModsMenu.IsEnabled = false;
+        if (!stateReadable)
+            return;
+        foreach (var path in StateStore.Load().RecentMods.Where(path => !string.IsNullOrWhiteSpace(path)).Take(StateStore.RecentModLimit))
+        {
+            var available = ModExists(path);
+            var entry = new MenuItem
+            {
+                Header = new TextBlock { Text = new ModEntry(path).Name, MaxWidth = 290, TextTrimming = TextTrimming.CharacterEllipsis },
+                IsEnabled = available,
+                ToolTip = available ? path : $"{T("RecentModMissing")}\n{path}"
+            };
+            ToolTipService.SetShowOnDisabled(entry, true);
+            entry.Click += (_, _) => Run(() => UseRecentMod(path));
+            RecentModsMenu.Items.Add(entry);
+        }
+        if (RecentModsMenu.Items.Count == 0)
+            return;
+        RecentModsMenu.IsEnabled = true;
+        RecentModsMenu.Items.Add(new Separator { Style = (Style)FindResource("MenuSeparator") });
+        var clear = new MenuItem { Header = T("ClearRecentMods") };
+        clear.Click += (_, _) => Run(StateStore.ClearRecentMods);
+        RecentModsMenu.Items.Add(clear);
+    });
+
+    private void UseRecentMod(string path)
+    {
+        if (!ModExists(path))
+            throw new FileNotFoundException(T("ModFileMissing", path));
+        var existing = mods.FirstOrDefault(mod => Same(Path.TrimEndingDirectorySeparator(mod.Path), Path.TrimEndingDirectorySeparator(path)));
+        if (existing is null)
+            AddMods([path]);
+        else if (!existing.Enabled)
+            Toggle(existing);
+        else
+        {
+            ModsList.SelectedItem = existing;
+            ModsList.ScrollIntoView(existing);
+        }
+    }
+
+    private static bool ModExists(string path) => File.Exists(path) || Directory.Exists(path);
+
     private void AddMods(IEnumerable<string> paths)
     {
         var existing = new HashSet<string>(mods.Select(mod => mod.Path), StringComparer.OrdinalIgnoreCase);
-        var added = paths.Select(Path.GetFullPath).Where(path => (File.Exists(path) || Directory.Exists(path)) && existing.Add(path)).ToList();
+        var added = paths.Select(Path.GetFullPath).Where(path => ModExists(path) && existing.Add(path)).ToList();
         if (added.Count == 0)
         {
             SetStatus(T("NoNewFiles"));
@@ -640,10 +674,12 @@ public partial class MainWindow : Window
         var profile = CaptureProfile();
         var bounds = RestoreBounds;
         var remember = RememberMods.IsChecked == true;
+        var keepMods = !persist || remember;
         return new()
         {
             Ports = PortsPanel.Entries.ToList(), Iwads = IwadsPanel.Entries.ToList(),
-            Profile = persist && !remember ? profile with { Mods = [] } : profile,
+            Profile = keepMods ? profile : profile with { Mods = [] },
+            Tabs = CaptureTabs(profile, keepMods), ActiveTab = LaunchTabs.SelectedIndex,
             Language = Code, AlwaysArguments = AlwaysArguments.Text, CloseOnLaunch = CloseOnLaunch.IsChecked == true,
             ShowPaths = PathsVisible, RememberMods = remember, TransparentLaunch = TransparentLaunch.IsChecked == true,
             Width = bounds.Width > 0 ? bounds.Width : Width, Height = bounds.Height > 0 ? bounds.Height : Height,
@@ -673,8 +709,9 @@ public partial class MainWindow : Window
             Width = state.Width;
         if (state.Height >= MinHeight && state.Height <= SystemParameters.VirtualScreenHeight)
             Height = state.Height;
+        RestoreTabs(state);
         updating = false;
-        ApplyProfile(state.Profile);
+        ActivateTab((TabItem)LaunchTabs.SelectedItem);
     }
 
     private void RestorePosition(LauncherState state)
@@ -733,7 +770,8 @@ public partial class MainWindow : Window
     private void LoadProfile(string path)
     {
         path = Path.GetFullPath(path);
-        ApplyProfile(LegacyConfig.Read(path).ReadProfile(Path.GetDirectoryName(path)!));
+        var profile = LegacyConfig.Read(path).ReadProfile(Path.GetDirectoryName(path)!);
+        AddLaunchTab(Path.GetFileNameWithoutExtension(path), profile);
         SelectView(StartNav);
         SetStatus(T("ProfileLoaded", Path.GetFileName(path)));
     }
@@ -758,10 +796,13 @@ public partial class MainWindow : Window
         path = Path.GetFullPath(path);
         var incoming = LegacyConfig.Read(path).ReadSettings(Path.GetDirectoryName(path)!);
         var current = CaptureSettings();
+        var tabs = current.Tabs!;
+        tabs[current.ActiveTab] = tabs[current.ActiveTab] with { Profile = incoming.Profile };
         ApplySettings(incoming with
         {
             Language = current.Language, Width = current.Width, Height = current.Height, Left = current.Left, Top = current.Top,
-            PickerDirectories = pickerDirectories, SkippedUpdateVersion = current.SkippedUpdateVersion
+            PickerDirectories = pickerDirectories, SkippedUpdateVersion = current.SkippedUpdateVersion,
+            Tabs = tabs, ActiveTab = current.ActiveTab
         });
         stateReadable = true;
         SetStatus(T("ConfigImported", Path.GetFileName(path)));
@@ -795,6 +836,7 @@ public partial class MainWindow : Window
         ApplySettings(new());
         stateReadable = true;
         SetReadyStatus();
+        Run(() => StateStore.Save(CaptureSettings(persist: true), resetRecentMods: true));
     }
 
     private void EditAssociations(object sender, RoutedEventArgs e) => Run(() =>
@@ -834,7 +876,7 @@ public partial class MainWindow : Window
     private LaunchCommand CurrentCommand()
     {
         var port = SelectedPort ?? throw new InvalidDataException(portName.Length == 0
-            ? T("NoPort")
+            ? PortSelectionPrompt()
             : T("PortAliasMissing", portName));
         var iwad = SelectedIwad;
         if (iwad is null && iwadName.Length > 0)
@@ -873,11 +915,13 @@ public partial class MainWindow : Window
             throw new FileNotFoundException(T("PortFileMissing", command.Executable));
         if (SelectedIwad is { } iwad && !File.Exists(iwad.Path))
             throw new FileNotFoundException(T("IwadFileMissing", iwad.Path));
-        var missingMod = mods.FirstOrDefault(mod => mod.Enabled && !File.Exists(mod.Path) && !Directory.Exists(mod.Path));
-        if (missingMod is not null)
-            throw new FileNotFoundException(T("ModFileMissing", missingMod.Path));
+        var launched = mods.Where(mod => mod.Enabled).Select(mod => mod.Path).ToArray();
+        if (launched.FirstOrDefault(path => !ModExists(path)) is { } missingMod)
+            throw new FileNotFoundException(T("ModFileMissing", missingMod));
         command.Start();
         SetStatus(T("PortStarted", SelectedPort!.Name));
+        if (stateReadable)
+            Run(() => StateStore.RecordRecentMods(launched));
         if (transparent || CloseOnLaunch.IsChecked == true)
         {
             saveOnClose = !transparent;
@@ -888,12 +932,14 @@ public partial class MainWindow : Window
     private void SetReadyStatus()
     {
         if (SelectedPort is not { } port)
-            SetStatus(portName.Length == 0 ? T("NoPort") : T("PortAliasMissing", portName));
+            SetStatus(portName.Length == 0 ? PortSelectionPrompt() : T("PortAliasMissing", portName));
         else if (SelectedIwad is null && iwadName.Length > 0)
             SetStatus(T("IwadAliasMissing", iwadName));
         else
             SetStatus($"{port.Name}  /  {SelectedIwad?.Name ?? T("DefaultIwad")}");
     }
+
+    private string PortSelectionPrompt() => T(PortsPanel.Entries.Count == 0 ? "NoPort" : "SelectPort");
 
     private void SetStatus(string text, bool error = false)
     {

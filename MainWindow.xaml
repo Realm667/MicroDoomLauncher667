@@ -28,6 +28,16 @@
                 <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis"/>
             </DockPanel>
         </DataTemplate>
+        <DataTemplate x:Key="LaunchTabHeader">
+            <DockPanel LastChildFill="True">
+                <Button DockPanel.Dock="Right" Content="×" FontSize="15" FontWeight="Normal" Width="24" MinHeight="24"
+                        Padding="0" Margin="6,0,0,0" Background="Transparent" BorderBrush="Transparent"
+                        Click="CloseLaunchTab" ToolTip="{DynamicResource Loc.CloseLaunchTab}"
+                        AutomationProperties.Name="{DynamicResource Loc.CloseLaunchTab}"/>
+                <TextBlock Text="{Binding}" VerticalAlignment="Center" MaxWidth="150" TextTrimming="CharacterEllipsis"
+                           ToolTip="{Binding}"/>
+            </DockPanel>
+        </DataTemplate>
     </Window.Resources>
 
     <Grid>
@@ -102,12 +112,42 @@
 
         <Grid Grid.Column="1" Grid.Row="1" Margin="18,16,18,16">
             <Grid x:Name="StartView">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="1.17*"/>
                     <ColumnDefinition Width="14"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
-                <Border Style="{StaticResource Card}">
+                <DockPanel Grid.ColumnSpan="3" Margin="0,0,0,9">
+                    <Button DockPanel.Dock="Right" Content="+" FontSize="17" Width="34" MinHeight="30" Padding="0"
+                            VerticalAlignment="Top" Margin="6,0,0,0" Click="NewLaunchTab"
+                            ToolTip="{DynamicResource Loc.NewLaunchTab}" AutomationProperties.Name="{DynamicResource Loc.NewLaunchTab}"/>
+                    <TabControl x:Name="LaunchTabs" SelectionChanged="LaunchTabChanged"
+                                AutomationProperties.Name="{DynamicResource Loc.LaunchTabs}">
+                        <TabControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" KeyboardNavigation.DirectionalNavigation="Contained"/>
+                            </ItemsPanelTemplate>
+                        </TabControl.ItemsPanel>
+                        <TabControl.ItemContainerStyle>
+                            <Style TargetType="TabItem" BasedOn="{StaticResource LaunchTabItem}">
+                                <Setter Property="HeaderTemplate" Value="{StaticResource LaunchTabHeader}"/>
+                            </Style>
+                        </TabControl.ItemContainerStyle>
+                        <TabControl.Template>
+                            <ControlTemplate TargetType="TabControl">
+                                <ScrollViewer Style="{StaticResource LaunchScrollViewer}" HorizontalScrollBarVisibility="Auto"
+                                              VerticalScrollBarVisibility="Disabled" Focusable="False">
+                                    <ItemsPresenter/>
+                                </ScrollViewer>
+                            </ControlTemplate>
+                        </TabControl.Template>
+                    </TabControl>
+                </DockPanel>
+                <Border Grid.Row="1" Style="{StaticResource Card}">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
@@ -117,9 +157,11 @@
                         <DockPanel Margin="0,0,0,13">
                             <Button Content="{DynamicResource Loc.AddMenu}" DockPanel.Dock="Right" Click="OpenAddModMenu">
                                 <Button.ContextMenu>
-                                    <ContextMenu>
+                                    <ContextMenu Opened="OpenRecentModsMenu">
                                         <MenuItem Header="{DynamicResource Loc.AddFiles}" InputGestureText="{DynamicResource Loc.AddShortcut}" Click="AddModFiles"/>
                                         <MenuItem Header="{DynamicResource Loc.AddFolder}" Click="AddModDirectory"/>
+                                        <Separator Style="{StaticResource MenuSeparator}"/>
+                                        <MenuItem x:Name="RecentModsMenu" Header="{DynamicResource Loc.RecentMods}" IsEnabled="False"/>
                                     </ContextMenu>
                                 </Button.ContextMenu>
                             </Button>
@@ -154,8 +196,8 @@
                     </Grid>
                 </Border>
 
-                <Border Grid.Column="2" Style="{StaticResource Card}">
-                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource Card}">
+                    <ScrollViewer Style="{StaticResource LaunchScrollViewer}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                         <StackPanel>
                             <DockPanel Margin="0,0,0,15">
                                 <Button Content="{DynamicResource Loc.Manage}" DockPanel.Dock="Right" Click="OpenLibrary" MinHeight="30"/>

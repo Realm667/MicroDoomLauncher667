@@ -1,5 +1,6 @@
 using System.IO;
 using System.ComponentModel;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -69,11 +70,16 @@ public sealed record LaunchProfile
     public SessionSettings Session { get; init; } = new();
 }
 
+public sealed record LaunchTab(string Name, LaunchProfile Profile);
+
 public sealed record LauncherState
 {
     public List<LibraryEntry> Ports { get; init; } = [];
     public List<LibraryEntry> Iwads { get; init; } = [];
     public LaunchProfile Profile { get; init; } = new();
+    public List<LaunchTab>? Tabs { get; init; }
+    public int ActiveTab { get; init; }
+    public List<string> RecentMods { get; init; } = [];
     public string Language { get; init; } = "en";
     public string? SkippedUpdateVersion { get; init; }
     public string AlwaysArguments { get; init; } = "";
@@ -90,6 +96,7 @@ public sealed record LauncherState
 
 internal static class StateStore
 {
+    internal const int RecentModLimit = 10;
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
 
     internal static string Path => System.IO.Path.Combine(AppContext.BaseDirectory, "settings.json");
@@ -100,7 +107,7 @@ internal static class StateStore
     internal static LauncherState Load(string path, string legacyPath)
     {
         if (File.Exists(path))
-            return Parse(File.ReadAllText(path));
+            return ReadSettings(path);
         if (!File.Exists(legacyPath))
             return new();
 
@@ -115,20 +122,72 @@ internal static class StateStore
         catch (IOException) when (File.Exists(path))
         {
             // Another launcher instance initialized the portable settings first.
-            return Parse(File.ReadAllText(path));
+            return ReadSettings(path);
         }
+    }
+
+    private static LauncherState ReadSettings(string path)
+    {
+        using var reader = new StreamReader(new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete));
+        return Parse(reader.ReadToEnd());
     }
 
     private static LauncherState Parse(string contents)
     {
         var state = JsonSerializer.Deserialize<LauncherState>(contents, JsonOptions);
         if (state?.Profile?.Session is null || state.Ports is null || state.Iwads is null ||
-            state.Profile.Mods is null || state.PickerDirectories is null)
+            state.Profile.Mods is null || state.PickerDirectories is null || state.RecentMods is null ||
+            state.Tabs?.Any(tab => tab is null || string.IsNullOrWhiteSpace(tab.Name) ||
+                tab.Profile?.Session is null || tab.Profile.Mods is null) == true)
             throw new InvalidDataException(T("IncompleteSettings"));
         return state;
     }
 
-    public static void Save(LauncherState state) => Write(Path, JsonSerializer.Serialize(state, JsonOptions));
+    public static void Save(LauncherState state, bool resetRecentMods = false) => WithWriteLock(() =>
+    {
+        if (!resetRecentMods && File.Exists(Path))
+        {
+            try { state = state with { RecentMods = ReadSettings(Path).RecentMods }; }
+            catch (Exception error) when (error is JsonException or InvalidDataException)
+            {
+                // An explicit settings import can replace a damaged file.
+            }
+        }
+        SaveCore(state);
+    });
+
+    internal static void RecordRecentMods(string[] launched)
+    {
+        if (launched.Length > 0)
+            ChangeRecentMods(recent => launched.Concat(recent)
+                .Where(path => !string.IsNullOrWhiteSpace(path))
+                .DistinctBy(System.IO.Path.TrimEndingDirectorySeparator, StringComparer.OrdinalIgnoreCase)
+                .Take(RecentModLimit).ToList());
+    }
+
+    internal static void ClearRecentMods() => ChangeRecentMods(_ => []);
+
+    private static void ChangeRecentMods(Func<List<string>, List<string>> change) => WithWriteLock(() =>
+    {
+        var state = Load();
+        SaveCore(state with { RecentMods = change(state.RecentMods) });
+    });
+
+    private static void SaveCore(LauncherState state) => Write(Path, JsonSerializer.Serialize(state, JsonOptions));
+
+    private static void WithWriteLock(Action write)
+    {
+        var identity = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(Path.ToUpperInvariant())));
+        using var mutex = new Mutex(false, $@"Local\MicroDoomLauncher667.Settings.{identity}");
+        try
+        {
+            if (!mutex.WaitOne(TimeSpan.FromSeconds(3)))
+                throw new IOException(T("SettingsBusy"));
+        }
+        catch (AbandonedMutexException) { }
+        try { write(); }
+        finally { mutex.ReleaseMutex(); }
+    }
 
     internal static void Write(string path, string content) =>
         WriteAtomically(path, Encoding.UTF8.GetBytes(content), overwrite: true);
