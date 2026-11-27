@@ -15,6 +15,7 @@ public partial class LibraryPanel : UserControl
     public string EmptyText { get => (string)GetValue(EmptyTextProperty); set => SetValue(EmptyTextProperty, value); }
 
     public ObservableCollection<LibraryEntry> Entries { get; } = [];
+    internal ListBox EntryList => List;
     internal Action? AddRequested { get; set; }
     internal Action? DiscoverRequested { get; set; }
     internal Action<string[]>? FilesDropped { get; set; }

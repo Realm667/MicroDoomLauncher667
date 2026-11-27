@@ -319,6 +319,8 @@
         <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="Padding" Value="0"/>
         <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+        <Setter Property="ScrollViewer.CanContentScroll" Value="True"/>
+        <Setter Property="VirtualizingPanel.ScrollUnit" Value="Pixel"/>
         <Setter Property="VirtualizingPanel.VirtualizationMode" Value="Recycling"/>
     </Style>
     <Style TargetType="ListBoxItem">
@@ -435,7 +437,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="TabItem">
                     <Border x:Name="TabSurface" Background="{StaticResource Surface}" BorderBrush="{StaticResource Stroke}"
-                            BorderThickness="1" CornerRadius="6" MinHeight="30" Padding="10,2,3,2">
+                            BorderThickness="1" CornerRadius="6" MinHeight="30" Padding="3,0">
                         <ContentPresenter ContentSource="Header" VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>

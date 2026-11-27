@@ -45,6 +45,7 @@ public partial class MainWindow : Window
     {
         Use("en");
         InitializeComponent();
+        ConfigureWindowFit();
         SourceInitialized += (_, _) => LauncherDialog.ApplyDarkTitle(this);
         LanguageChoice.ItemsSource = Languages;
         ModsList.ItemsSource = mods;
@@ -596,6 +597,7 @@ public partial class MainWindow : Window
             button.Tag = button == navigation ? "Active" : null;
         var titleKey = navigation == StartNav ? "Loc.Start" : navigation == LibraryNav ? "Loc.Library" : "Loc.Settings";
         ViewTitle.SetResourceReference(TextBlock.TextProperty, titleKey);
+        QueueWindowFit();
     }
 
     private void LanguageChanged(object sender, SelectionChangedEventArgs e)
