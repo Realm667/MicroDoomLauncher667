@@ -24,7 +24,7 @@
         </DataTemplate>
         <DataTemplate x:Key="ChoiceRow">
             <DockPanel ToolTip="{Binding Entry.Path}">
-                <ContentControl DockPanel.Dock="Right" Content="{Binding Entry}" Style="{StaticResource VersionContent}" Margin="8,0,0,0"/>
+                <ContentControl Content="{Binding Entry}" Style="{StaticResource VersionContent}"/>
                 <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis"/>
             </DockPanel>
         </DataTemplate>

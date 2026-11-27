@@ -16,23 +16,35 @@
     <SolidColorBrush x:Key="Error" Color="#FF9B91"/>
     <BooleanToVisibilityConverter x:Key="BooleanVisibility"/>
     <DataTemplate x:Key="VersionValue">
-        <TextBlock x:Name="ReleaseVersion" Text="{Binding Version}" Foreground="{StaticResource Accent}" FontSize="11"
+        <TextBlock x:Name="ReleaseVersion" Text="{Binding ReleaseLabel}" Foreground="{StaticResource Accent}" FontSize="11"
                    MaxWidth="110" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
-                   AutomationProperties.Name="{DynamicResource Loc.Version}" ToolTip="{Binding Version}"/>
+                   AutomationProperties.Name="{Binding ReleaseLabel}" ToolTip="{Binding ReleaseLabel}"/>
         <DataTemplate.Triggers>
-            <DataTrigger Binding="{Binding Version}" Value="{x:Null}">
+            <DataTrigger Binding="{Binding ReleaseLabel}" Value="{x:Null}">
                 <Setter TargetName="ReleaseVersion" Property="Text" Value="{DynamicResource Loc.UnknownVersion}"/>
                 <Setter TargetName="ReleaseVersion" Property="Foreground" Value="{StaticResource Muted}"/>
                 <Setter TargetName="ReleaseVersion" Property="ToolTip" Value="{DynamicResource Loc.UnknownVersion}"/>
+                <Setter TargetName="ReleaseVersion" Property="AutomationProperties.Name" Value="{DynamicResource Loc.UnknownVersion}"/>
+            </DataTrigger>
+            <DataTrigger Binding="{Binding HasDetectedEdition}" Value="True">
+                <Setter TargetName="ReleaseVersion" Property="MaxWidth" Value="Infinity"/>
+                <Setter TargetName="ReleaseVersion" Property="TextWrapping" Value="Wrap"/>
+                <Setter TargetName="ReleaseVersion" Property="TextTrimming" Value="None"/>
             </DataTrigger>
         </DataTemplate.Triggers>
     </DataTemplate>
     <Style x:Key="VersionContent" TargetType="ContentControl">
         <Setter Property="ContentTemplate" Value="{StaticResource VersionValue}"/>
+        <Setter Property="DockPanel.Dock" Value="Right"/>
+        <Setter Property="Margin" Value="8,0,0,0"/>
         <Style.Triggers>
             <Trigger Property="Content" Value="{x:Null}">
                 <Setter Property="Visibility" Value="Collapsed"/>
             </Trigger>
+            <DataTrigger Binding="{Binding Content.HasDetectedEdition, RelativeSource={RelativeSource Self}}" Value="True">
+                <Setter Property="DockPanel.Dock" Value="Bottom"/>
+                <Setter Property="Margin" Value="0,1,0,0"/>
+            </DataTrigger>
         </Style.Triggers>
     </Style>
     <Style x:Key="NavIcon" TargetType="TextBlock">

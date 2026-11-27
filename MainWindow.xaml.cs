@@ -171,8 +171,8 @@ public partial class MainWindow : Window
             await versionSlots.WaitAsync(cancellation).ConfigureAwait(false);
             try
             {
-                var version = await Task.Run(() => FileVersions.Read(entry.Path, port), cancellation).ConfigureAwait(false);
-                await Dispatcher.InvokeAsync(() => entry.SetDetectedVersion(version), DispatcherPriority.Background, cancellation);
+                var release = await Task.Run(() => FileVersions.Read(entry.Path, port), cancellation).ConfigureAwait(false);
+                await Dispatcher.InvokeAsync(() => entry.SetDetectedRelease(release), DispatcherPriority.Background, cancellation);
             }
             finally
             {
@@ -357,7 +357,7 @@ public partial class MainWindow : Window
         var replacement = new LibraryEntry(name.Text.Trim(), selectedPath!, version.IsReadOnly ? entry.ManualVersion : version.Text);
         var samePath = Same(entry.Path, replacement.Path);
         if (samePath)
-            replacement.SetDetectedVersion(entry.DetectedVersion);
+            replacement.SetDetectedRelease(entry.DetectedRelease);
         var index = panel.Entries.IndexOf(entry);
         if (index < 0)
             return;

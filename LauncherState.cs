@@ -14,17 +14,28 @@ public sealed class LibraryEntry(string name, string path, string? manualVersion
     public string Path { get; } = path;
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? ManualVersion { get; } = string.IsNullOrWhiteSpace(manualVersion) ? null : manualVersion.Trim();
-    internal string? DetectedVersion { get; private set; }
+    internal DetectedRelease? DetectedRelease { get; private set; }
+    internal string? DetectedVersion => DetectedRelease?.Version;
 
     [JsonIgnore]
     public string? Version => DetectedVersion ?? ManualVersion;
 
+    [JsonIgnore]
+    public bool HasDetectedEdition => DetectedRelease?.Edition is not null;
+
+    [JsonIgnore]
+    public string? ReleaseLabel => DetectedRelease?.Edition is { } edition
+        ? Version is { } version ? $"{edition} {version}" : edition
+        : Version;
+
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    internal void SetDetectedVersion(string? version)
+    internal void SetDetectedRelease(DetectedRelease? release)
     {
-        DetectedVersion = version;
+        DetectedRelease = release;
         PropertyChanged?.Invoke(this, new(nameof(Version)));
+        PropertyChanged?.Invoke(this, new(nameof(HasDetectedEdition)));
+        PropertyChanged?.Invoke(this, new(nameof(ReleaseLabel)));
     }
 }
 

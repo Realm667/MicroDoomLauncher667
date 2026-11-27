@@ -15,16 +15,6 @@ internal static class DoomFiles
     public static readonly string[] AssociatedExtensions =
         [".zdl", ".wad", ".iwad", ".bex", ".deh", ".zip", ".7z", ".pk3", ".ipk3", ".pk7", ".ipk7", ".p7z", ".pkz", ".pke", ".cfg"];
 
-    private static readonly Dictionary<string, string> IwadNames = new(StringComparer.OrdinalIgnoreCase)
-    {
-        ["doom"] = "DOOM", ["doom1"] = "DOOM Shareware", ["doomu"] = "The Ultimate DOOM", ["doom2"] = "DOOM II",
-        ["doom2f"] = "DOOM II (France)", ["tnt"] = "TNT: Evilution", ["plutonia"] = "The Plutonia Experiment",
-        ["heretic"] = "Heretic", ["heretic1"] = "Heretic Shareware", ["hexen"] = "Hexen", ["hexdd"] = "Deathkings",
-        ["strife1"] = "Strife", ["strife0"] = "Strife Demo", ["freedoom1"] = "Freedoom: Phase 1",
-        ["freedoom2"] = "Freedoom: Phase 2", ["freedm"] = "FreeDM", ["hacx"] = "Hacx",
-        ["chex"] = "Chex Quest", ["chex3"] = "Chex Quest 3", ["rekkrsa"] = "REKKR", ["id1"] = "Legacy of Rust"
-    };
-
     private static readonly Dictionary<string, string> PortNames = new(StringComparer.OrdinalIgnoreCase)
     {
         ["uzdoom"] = "UZDoom", ["gzdoom"] = "GZDoom", ["lzdoom"] = "LZDoom", ["zdoom"] = "ZDoom",
@@ -37,7 +27,7 @@ internal static class DoomFiles
     public static string Name(string path, bool port)
     {
         var stem = Path.GetFileNameWithoutExtension(path);
-        return (port ? PortNames : IwadNames).GetValueOrDefault(stem, stem);
+        return (port ? PortNames.GetValueOrDefault(stem) : IwadCatalog.NameFor(stem)) ?? stem;
     }
 
     public static IEnumerable<string> Discover(string directory, bool ports)
@@ -58,7 +48,7 @@ internal static class DoomFiles
 
     private static bool IsIwad(string path)
     {
-        if (IwadNames.ContainsKey(Path.GetFileNameWithoutExtension(path)) ||
+        if (IwadCatalog.NameFor(Path.GetFileNameWithoutExtension(path)) is not null ||
             Path.GetExtension(path).ToLowerInvariant() is ".ipk3" or ".ipk7" or ".iwad")
             return true;
         try
@@ -73,9 +63,10 @@ internal static class DoomFiles
             {
                 using var zip = new ZipArchive(stream, ZipArchiveMode.Read);
                 return zip.Entries.Any(entry => entry.FullName.Equals("IWADINFO", StringComparison.OrdinalIgnoreCase) ||
-                    entry.FullName.Equals("IWADINFO.txt", StringComparison.OrdinalIgnoreCase));
+                    entry.FullName.Equals("IWADINFO.txt", StringComparison.OrdinalIgnoreCase)) ||
+                    IwadCatalog.Identify(IwadCatalog.ArchiveLumps(zip)) is not null;
             }
-            return ReadWad(stream, CancellationToken.None).Info;
+            return ReadWad(stream, CancellationToken.None, identifyIwad: true).IsIwad;
         }
         catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException or NotSupportedException)
         {
@@ -147,7 +138,7 @@ internal static class DoomFiles
         }
     }
 
-    private static (List<string> Maps, bool Info) ReadWad(Stream stream, CancellationToken cancellation)
+    private static (List<string> Maps, bool IsIwad) ReadWad(Stream stream, CancellationToken cancellation, bool identifyIwad = false)
     {
         using var reader = new BinaryReader(stream, Encoding.ASCII, leaveOpen: true);
         var magic = new string(reader.ReadChars(4));
@@ -160,6 +151,7 @@ internal static class DoomFiles
 
         stream.Position = offset;
         var maps = new List<string>();
+        var lumps = identifyIwad ? new HashSet<string>(StringComparer.OrdinalIgnoreCase) : null;
         var previous = "";
         var info = false;
         Span<byte> lump = stackalloc byte[16];
@@ -171,10 +163,11 @@ internal static class DoomFiles
             var name = Encoding.ASCII.GetString(lump[8..]).TrimEnd('\0').ToUpperInvariant();
             if (previous.Length > 0 && (name is "THINGS" or "TEXTMAP") && previous is not ("ENDMAP" or "THINGS" or "TEXTMAP"))
                 maps.Add(previous);
+            lumps?.Add(name);
             info |= name == "IWADINFO";
             previous = name;
         }
-        return (maps, info);
+        return (maps, info || (lumps is not null && IwadCatalog.Identify(lumps) is not null));
     }
 }
 

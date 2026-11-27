@@ -5,7 +5,7 @@
         <DataTemplate x:Key="EntryRow">
             <StackPanel ToolTip="{Binding Path}">
                 <DockPanel>
-                    <ContentControl DockPanel.Dock="Right" Content="{Binding}" Style="{StaticResource VersionContent}" Margin="8,0,0,0"/>
+                    <ContentControl Content="{Binding}" Style="{StaticResource VersionContent}"/>
                     <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
                 </DockPanel>
                 <TextBlock Text="{Binding Path}" FontSize="11" Foreground="{StaticResource Muted}" TextTrimming="CharacterEllipsis"
