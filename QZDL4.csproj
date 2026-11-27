@@ -11,11 +11,13 @@
     <Description>Micro Doom Launcher 667</Description>
     <AssemblyTitle>Micro Doom Launcher 667</AssemblyTitle>
     <NeutralLanguage>en</NeutralLanguage>
-    <Version>1.4.1</Version>
+    <Version>1.4.2</Version>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\MicroDoomLauncher667.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="SharpCompress" Version="0.50.12" />
+    <EmbeddedResource Include="Assets\SharpCompress.LICENSE.txt" />
     <Resource Include="Assets\LauncherMark.png"/>
   </ItemGroup>
 </Project>

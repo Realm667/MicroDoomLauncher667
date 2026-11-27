@@ -15,6 +15,8 @@ Die Oberfläche startet auf Englisch. Unter **Settings → Language** kannst du 
 
 Die Map-Liste liest WAD- und UDMF-Maps sowie die `maps/`-Einträge in ZIP-basierten Archiven und Mod-Ordnern. Eine Map kann auch direkt eingegeben werden. Ressourcen in 7z-basierten Archiven werden zum Laden an den Port übergeben. Die verfügbaren Mehrspieleroptionen richten sich nach dem gewählten Port.
 
+Die IWAD-Ordnersuche schlägt eigenständige Basisspiele anhand der Spielmerkmale von UZDoom 5.0.3 vor. Bei eigenen IWAD-Paketen prüft sie die `IWADINFO`-Definition auf ein erforderliches Basisspiel.
+
 Bibliothek und Spielauswahl zeigen die Edition und die bekannte Dateiversion eines Basisspiels, etwa **Doom Registered 1.9** oder **The Ultimate Doom 1.9**. Der Launcher gleicht SHA-1-Prüfsummen ab und erkennt weitere Editionen anhand der für UZDoom 5.0.3 definierten Dateinamen und Inhaltsmerkmale. Eingebettete Versionsangaben ergänzen die Erkennung. Updates dieser Angaben gelten auch für bereits importierte Dateien. [UZDoom-IWAD-Definitionen](https://github.com/UZDoom/UZDoom/blob/5.0.3/wadsrc_extra/static/iwadinfo.txt) · [Doom-Utils-Prüfsummen](https://github.com/Doom-Utils/iwad-patches) · [Libretro-Prüfsummenkatalog](https://github.com/libretro/libretro-database/blob/master/dat/DOOM.dat)
 
 Bei unbekannter Version kannst du in der Bibliothek über **Edit → Version** eine Angabe hinterlegen. Sie wird beim Übernehmen gespeichert und beim Konfigurationsexport mitgenommen. Leere das Feld, um die manuelle Angabe zu entfernen. Eine später erkannte Dateiversion hat Vorrang vor der manuellen Angabe.

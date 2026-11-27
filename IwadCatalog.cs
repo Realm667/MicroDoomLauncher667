@@ -83,12 +83,12 @@ internal static class IwadCatalog
         new("Action Doom 2: Urban Brawl", "MAP01 AD2LIB"),
         new("Chex Quest 3", "E1M1 CYCLA1 FLMBA1 MAPINFO"),
         new("Chex Quest", "E1M1 E4M1 W94_1 POSSH0M0"),
-        new("Strife: Veteran Edition", "MAP35 I_RELB FXAA_F"),
+        new("Strife: Veteran Edition", "MAP35 I_RELB FXAA_F", requiresBaseGame: true),
         new("Strife: Quest for the Sigil", "MAP01 MAP33 ENDSTRF"),
         new("Strife: Teaser (New Version)", "MAP33 ENDSTRF INVCURS"),
         new("Strife: Teaser (Old Version)", "MAP33 ENDSTRF"),
         new("Hexen: Beyond Heretic", "TITLE MAP01 MAP40 WINNOWR"),
-        new("Hexen: Deathkings of the Dark Citadel", "TITLE MAP60 CLUS1MSG"),
+        new("Hexen: Deathkings of the Dark Citadel", "TITLE MAP60 CLUS1MSG", requiresBaseGame: true),
         new("Hexen Demo", "TITLE MAP01 WINNOWR"),
         new("Blasphemer", "E1M1 E2M1 TITLE BLASPHEM"),
         new("Heretic: Shadow of the Serpent Riders", "E1M1 E2M1 TITLE MUS_E1M1 EXTENDED"),
@@ -248,16 +248,27 @@ internal static class IwadCatalog
     public static DetectedRelease? MatchHash(ReadOnlySpan<byte> sha1) =>
         Releases.GetValueOrDefault(Convert.ToHexString(sha1));
 
-    public static HashSet<string> ArchiveLumps(ZipArchive archive) => new(
-        archive.Entries.Where(entry => entry.Name.Length > 0).Select(entry => Path.GetFileNameWithoutExtension(entry.Name)),
-        StringComparer.OrdinalIgnoreCase);
+    public static HashSet<string> ArchiveLumps(ZipArchive archive) =>
+        ArchiveLumps(archive.Entries.Where(entry => entry.Name.Length > 0).Select(entry => entry.FullName));
+
+    public static HashSet<string> ArchiveLumps(IEnumerable<string> files) =>
+        new(files.Select(file => Path.GetFileNameWithoutExtension(file)), StringComparer.OrdinalIgnoreCase);
+
+    public static bool IsStandalone(HashSet<string> lumps, bool hasDoomMap)
+    {
+        if (!lumps.Contains("PLAYPAL"))
+            return false;
+        if (MatchSignature(lumps) is { } signature)
+            return !signature.RequiresBaseGame;
+
+        // UZDoom's fallback markers are also present in ordinary PWADs and pre-release Doom alphas.
+        return hasDoomMap && lumps.Contains("COLORMAP") && lumps.Contains("PNAMES") && lumps.Contains("TEXTURE1");
+    }
 
     public static string? Identify(HashSet<string> lumps, bool baseWad = false)
     {
-        foreach (var signature in Signatures)
-            if (signature.Lumps.All(lumps.Contains))
-                return signature.Edition;
-
+        if (MatchSignature(lumps) is { } signature)
+            return signature.Edition;
         if (baseWad && lumps.Contains("PLAYPAL") && lumps.Contains("COLORMAP") && lumps.Contains("PNAMES"))
         {
             if (lumps.Contains("E1M1"))
@@ -269,9 +280,13 @@ internal static class IwadCatalog
         return null;
     }
 
-    private sealed class IwadSignature(string edition, string lumps)
+    private static IwadSignature? MatchSignature(HashSet<string> lumps) =>
+        Signatures.FirstOrDefault(signature => signature.Lumps.All(lumps.Contains));
+
+    private sealed class IwadSignature(string edition, string lumps, bool requiresBaseGame = false)
     {
         public string Edition { get; } = edition;
         public string[] Lumps { get; } = lumps.Split(' ');
+        public bool RequiresBaseGame { get; } = requiresBaseGame;
     }
 }

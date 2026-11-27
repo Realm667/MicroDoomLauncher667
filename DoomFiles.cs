@@ -3,6 +3,8 @@ using System.IO;
 using System.IO.Compression;
 using System.Text;
 using System.Text.RegularExpressions;
+using SharpCompress.Archives;
+using SharpCompress.Common;
 using static QZDL4.Localization;
 
 namespace QZDL4;
@@ -10,6 +12,7 @@ namespace QZDL4;
 internal static class DoomFiles
 {
     private const int MaxIwadInfoLength = 64 * 1024;
+    private static ReadOnlySpan<byte> SevenZipSignature => [0x37, 0x7a, 0xbc, 0xaf, 0x27, 0x1c];
     private static readonly Regex IwadInfoToken = new(
         """//[^\r\n]*|/\*.*?\*/|"(?:\\.|[^"\\])*"|[^\s{}=",;/]+|[^\s]""",
         RegexOptions.Singleline | RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
@@ -56,44 +59,46 @@ internal static class DoomFiles
     {
         try
         {
+            var customIwad = Path.GetExtension(path).ToLowerInvariant() is ".iwad" or ".ipk3" or ".ipk7";
             using var stream = File.OpenRead(path);
-            Span<byte> signature = stackalloc byte[4];
+            Span<byte> signature = stackalloc byte[6];
             stream.ReadExactly(signature);
-            if (signature.SequenceEqual("IWAD"u8))
-                return true;
             stream.Position = 0;
-            if (signature.StartsWith("PK"u8))
-            {
-                using var zip = new ZipArchive(stream, ZipArchiveMode.Read);
-                return IsIwadArchive(zip);
-            }
-            if (signature.SequenceEqual("PWAD"u8))
-                return IwadCatalog.NameFor(Path.GetFileNameWithoutExtension(path)) is not null ||
-                    ReadWad(stream, CancellationToken.None, identifyIwad: true).IsIwad;
-
-            // Keep support for explicitly marked 7z IWADs without treating renamed ZIPs as 7z.
-            if (!Path.GetExtension(path).Equals(".ipk7", StringComparison.OrdinalIgnoreCase) ||
-                !signature.SequenceEqual(new byte[] { 0x37, 0x7a, 0xbc, 0xaf }))
-                return false;
-            stream.Position = 4;
-            return stream.ReadByte() == 0x27 && stream.ReadByte() == 0x1c;
+            if (signature.StartsWith("IWAD"u8) || signature.StartsWith("PWAD"u8))
+                return ReadWad(stream, CancellationToken.None, identifyIwad: true, customIwad).IsIwad;
+            return (signature.StartsWith("PK"u8) || signature.SequenceEqual(SevenZipSignature)) &&
+                IsIwadArchive(stream, customIwad);
         }
-        catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException or NotSupportedException)
+        catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException or
+            NotSupportedException or ArgumentException or SharpCompressException)
         {
             return false;
         }
     }
 
-    private static bool IsIwadArchive(ZipArchive archive)
+    private static bool IsIwadArchive(Stream stream, bool customIwad)
     {
-        var info = archive.Entries.LastOrDefault(entry =>
-            entry.FullName.Equals("IWADINFO", StringComparison.OrdinalIgnoreCase) ||
-            entry.FullName.Equals("IWADINFO.txt", StringComparison.OrdinalIgnoreCase));
-        if (info is null)
-            return IwadCatalog.Identify(IwadCatalog.ArchiveLumps(archive)) is not null;
+        using var archive = ArchiveFactory.OpenArchive(stream);
+        var entries = archive.Entries.Where(entry => !entry.IsDirectory).ToArray();
+        var info = entries.LastOrDefault(entry =>
+            string.Equals(entry.Key, "IWADINFO", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(entry.Key, "IWADINFO.txt", StringComparison.OrdinalIgnoreCase));
+        if (info is not null && info.Size is >= 1 and <= MaxIwadInfoLength)
+        {
+            using var data = info.OpenEntryStream();
+            if (!IsStandaloneIwadInfo(data, info.Size))
+                return false;
+        }
+        else if (info is not null || customIwad)
+            return false;
 
-        using var data = info.Open();
-        return IsStandaloneIwadInfo(data, info.Length);
+        if (customIwad)
+            return true;
+
+        var paths = entries.Select(entry => entry.Key).OfType<string>().ToArray();
+        var hasDoomMap = paths.Any(path => path.Equals("maps/MAP01.wad", StringComparison.OrdinalIgnoreCase) ||
+            path.Equals("maps/E1M1.wad", StringComparison.OrdinalIgnoreCase));
+        return IwadCatalog.IsStandalone(IwadCatalog.ArchiveLumps(paths), hasDoomMap);
     }
 
     private static bool IsStandaloneIwadInfo(Stream stream, long length)
@@ -119,10 +124,18 @@ internal static class DoomFiles
             var token = tokens[index];
             if (token is "{" or "}")
                 return false;
-            if (token.Equals("Name", StringComparison.OrdinalIgnoreCase) && index + 2 < tokens.Length - 1 &&
-                tokens[index + 1] == "=" && tokens[index + 2] is not ("{" or "}" or "=" or "," or ";" or "/" or "\"") &&
-                !string.IsNullOrWhiteSpace(tokens[index + 2].Trim('"')))
-                hasName = true;
+            if (index + 2 >= tokens.Length - 1 || tokens[index + 1] != "=")
+                continue;
+            var value = tokens[index + 2];
+            if (value is "{" or "}" or "=" or "," or ";" or "/" or "\"")
+                return false;
+            if (token.Equals("Required", StringComparison.OrdinalIgnoreCase) && value.Trim('"').Length > 0)
+                return false;
+            if (token.Equals("Game", StringComparison.OrdinalIgnoreCase) &&
+                value.Trim('"').ToUpperInvariant() is not ("DOOM" or "HERETIC" or "HEXEN" or "STRIFE" or "CHEX"))
+                return false;
+            if (token.Equals("Name", StringComparison.OrdinalIgnoreCase))
+                hasName = !string.IsNullOrWhiteSpace(value.Trim('"'));
         }
         return hasName;
     }
@@ -191,7 +204,8 @@ internal static class DoomFiles
         }
     }
 
-    private static (List<string> Maps, bool IsIwad) ReadWad(Stream stream, CancellationToken cancellation, bool identifyIwad = false)
+    private static (List<string> Maps, bool IsIwad) ReadWad(Stream stream, CancellationToken cancellation,
+        bool identifyIwad = false, bool customIwad = false)
     {
         using var reader = new BinaryReader(stream, Encoding.ASCII, leaveOpen: true);
         var magic = new string(reader.ReadChars(4));
@@ -213,6 +227,8 @@ internal static class DoomFiles
             if (index % 128 == 0)
                 cancellation.ThrowIfCancellationRequested();
             stream.ReadExactly(lump);
+            // The high bit of the first name byte marks compressed WAD lumps.
+            lump[8] &= 0x7f;
             var name = Encoding.ASCII.GetString(lump[8..]).TrimEnd('\0').ToUpperInvariant();
             if (previous.Length > 0 && (name is "THINGS" or "TEXTMAP") && previous is not ("ENDMAP" or "THINGS" or "TEXTMAP"))
                 maps.Add(previous);
@@ -226,9 +242,12 @@ internal static class DoomFiles
             if (definition.Position < 12 || definition.Position + (long)definition.Size > stream.Length)
                 return (maps, false);
             stream.Position = definition.Position;
-            return (maps, IsStandaloneIwadInfo(stream, definition.Size));
+            if (!IsStandaloneIwadInfo(stream, definition.Size))
+                return (maps, false);
         }
-        return (maps, lumps is not null && IwadCatalog.Identify(lumps) is not null);
+        if (customIwad)
+            return (maps, info is not null);
+        return (maps, lumps is not null && IwadCatalog.IsStandalone(lumps, maps.Any(map => map is "MAP01" or "E1M1")));
     }
 }
 
