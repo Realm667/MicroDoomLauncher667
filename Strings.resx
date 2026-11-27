@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Start" xml:space="preserve"><value>Launch</value></data>
+  <data name="Library" xml:space="preserve"><value>Library</value></data>
+  <data name="Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="Language" xml:space="preserve"><value>Language</value></data>
+  <data name="Profiles" xml:space="preserve"><value>Profiles ▾</value></data>
+  <data name="OpenProfile" xml:space="preserve"><value>Open ZDL profile</value></data>
+  <data name="SaveProfile" xml:space="preserve"><value>Save ZDL profile</value></data>
+  <data name="ImportConfig" xml:space="preserve"><value>Import INI configuration</value></data>
+  <data name="ExportConfig" xml:space="preserve"><value>Export INI configuration</value></data>
+  <data name="ClearMods" xml:space="preserve"><value>Clear mod list</value></data>
+  <data name="ResetProfile" xml:space="preserve"><value>Reset launch profile</value></data>
+  <data name="ResetAll" xml:space="preserve"><value>Reset all settings</value></data>
+  <data name="About" xml:space="preserve"><value>About</value></data>
+  <data name="AboutApp" xml:space="preserve"><value>About Micro Doom Launcher 667</value></data>
+  <data name="WindowsLauncher" xml:space="preserve"><value>Doom launcher for Windows</value></data>
+  <data name="AddMenu" xml:space="preserve"><value>+  Add ▾</value></data>
+  <data name="AddFiles" xml:space="preserve"><value>Add files</value></data>
+  <data name="AddFolder" xml:space="preserve"><value>Add folder</value></data>
+  <data name="ModsFiles" xml:space="preserve"><value>Mods &amp; files</value></data>
+  <data name="LoadFile" xml:space="preserve"><value>Load this file</value></data>
+  <data name="LoadOrder" xml:space="preserve"><value>Load order</value></data>
+  <data name="DropMods" xml:space="preserve"><value>Drop mods here</value></data>
+  <data name="SupportedMods" xml:space="preserve"><value>WAD, PK3, patches, config files or folders</value></data>
+  <data name="MoveUp" xml:space="preserve"><value>Move up</value></data>
+  <data name="MoveDown" xml:space="preserve"><value>Move down</value></data>
+  <data name="MoveModsUp" xml:space="preserve"><value>Move mods up (Alt+↑)</value></data>
+  <data name="MoveModsDown" xml:space="preserve"><value>Move mods down (Alt+↓)</value></data>
+  <data name="Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="RemoveSelected" xml:space="preserve"><value>Remove selected entries (Delete)</value></data>
+  <data name="Manage" xml:space="preserve"><value>Manage</value></data>
+  <data name="GameSetup" xml:space="preserve"><value>Game setup</value></data>
+  <data name="SourcePort" xml:space="preserve"><value>Source port</value></data>
+  <data name="SourcePorts" xml:space="preserve"><value>Source ports</value></data>
+  <data name="BaseGame" xml:space="preserve"><value>Base game (IWAD)</value></data>
+  <data name="BaseGames" xml:space="preserve"><value>Base games</value></data>
+  <data name="Map" xml:space="preserve"><value>Map</value></data>
+  <data name="Automatic" xml:space="preserve"><value>Automatic</value></data>
+  <data name="MapHint" xml:space="preserve"><value>Leave blank to use the port’s default</value></data>
+  <data name="Skill" xml:space="preserve"><value>Skill</value></data>
+  <data name="Default" xml:space="preserve"><value>Default</value></data>
+  <data name="Skill1" xml:space="preserve"><value>1 · Very easy</value></data>
+  <data name="Skill2" xml:space="preserve"><value>2 · Easy</value></data>
+  <data name="Skill3" xml:space="preserve"><value>3 · Normal</value></data>
+  <data name="Skill4" xml:space="preserve"><value>4 · Hard</value></data>
+  <data name="Skill5" xml:space="preserve"><value>5 · Nightmare</value></data>
+  <data name="ExtraArguments" xml:space="preserve"><value>Extra launch arguments</value></data>
+  <data name="ArgumentsHint" xml:space="preserve"><value>Example: -nomonsters -turbo 150</value></data>
+  <data name="Multiplayer" xml:space="preserve"><value>Multiplayer</value></data>
+  <data name="EditMultiplayer" xml:space="preserve"><value>Edit multiplayer settings</value></data>
+  <data name="AddExe" xml:space="preserve"><value>Add EXE</value></data>
+  <data name="AddIwad" xml:space="preserve"><value>Add IWAD</value></data>
+  <data name="DropPorts" xml:space="preserve"><value>Drop source port EXEs here</value></data>
+  <data name="DropIwads" xml:space="preserve"><value>Drop IWAD or IPK3 files here</value></data>
+  <data name="LaunchBehavior" xml:space="preserve"><value>Launch behavior</value></data>
+  <data name="AlwaysArguments" xml:space="preserve"><value>Always append these launch arguments</value></data>
+  <data name="CloseOnLaunch" xml:space="preserve"><value>Close the launcher after a successful launch</value></data>
+  <data name="RememberMods" xml:space="preserve"><value>Restore the mod list on next startup</value></data>
+  <data name="ShowPaths" xml:space="preserve"><value>Show full paths in lists</value></data>
+  <data name="TransparentLaunch" xml:space="preserve"><value>Launch ZDL profiles immediately when opened in Explorer</value></data>
+  <data name="Associations" xml:space="preserve"><value>File associations</value></data>
+  <data name="ManageAssociations" xml:space="preserve"><value>Manage associations …</value></data>
+  <data name="AssociationsHint" xml:space="preserve"><value>Add Micro Doom Launcher 667 to the Windows “Open with” menu.</value></data>
+  <data name="Play" xml:space="preserve"><value>Play</value></data>
+  <data name="PlayHint" xml:space="preserve"><value>Launch the game (F5)</value></data>
+  <data name="Command" xml:space="preserve"><value>Launch command</value></data>
+  <data name="Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="ScanFolder" xml:space="preserve"><value>Scan folder</value></data>
+  <data name="ScanFolderHint" xml:space="preserve"><value>Search a folder for known source ports or IWADs</value></data>
+  <data name="OpenShortcut" xml:space="preserve"><value>Ctrl+O</value></data>
+  <data name="SaveShortcut" xml:space="preserve"><value>Ctrl+S</value></data>
+  <data name="AddShortcut" xml:space="preserve"><value>Ctrl+D</value></data>
+  <data name="Version" xml:space="preserve"><value>Version</value></data>
+  <data name="UnknownVersion" xml:space="preserve"><value>Unknown</value></data>
+  <data name="Apply" xml:space="preserve"><value>Apply</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Reset" xml:space="preserve"><value>Reset</value></data>
+  <data name="CloseAnyway" xml:space="preserve"><value>Close anyway</value></data>
+  <data name="IncompleteSettings" xml:space="preserve"><value>The settings file is incomplete.</value></data>
+  <data name="ExecutableMissing" xml:space="preserve"><value>{0}.exe could not be found.</value></data>
+  <data name="OpenExecutableForAssociations" xml:space="preserve"><value>Open {0}.exe directly to set up file associations.</value></data>
+  <data name="StorageReadError" xml:space="preserve"><value>Could not read settings. {0}</value></data>
+  <data name="StorageWriteError" xml:space="preserve"><value>Could not save settings.&#10;{0}&#10;&#10;Close anyway?</value></data>
+  <data name="AddPorts" xml:space="preserve"><value>Add source ports</value></data>
+  <data name="AddIwads" xml:space="preserve"><value>Add IWADs</value></data>
+  <data name="WindowsExecutables" xml:space="preserve"><value>Windows executables</value></data>
+  <data name="SelectPort" xml:space="preserve"><value>Select a source port</value></data>
+  <data name="EngineDefault" xml:space="preserve"><value>Source port default</value></data>
+  <data name="MissingChoice" xml:space="preserve"><value>{0} · missing</value></data>
+  <data name="PickPortFolder" xml:space="preserve"><value>Select a source port folder</value></data>
+  <data name="PickIwadFolder" xml:space="preserve"><value>Select an IWAD folder</value></data>
+  <data name="ScanningFolder" xml:space="preserve"><value>Scanning folder …</value></data>
+  <data name="NoMatches" xml:space="preserve"><value>No matching files found in this folder.</value></data>
+  <data name="NoNewFiles" xml:space="preserve"><value>No new matching files selected.</value></data>
+  <data name="OneAdded" xml:space="preserve"><value>Added {0}.</value></data>
+  <data name="ManyAdded" xml:space="preserve"><value>Added {0} entries.</value></data>
+  <data name="EditPort" xml:space="preserve"><value>Edit source port</value></data>
+  <data name="EditIwad" xml:space="preserve"><value>Edit IWAD</value></data>
+  <data name="DisplayName" xml:space="preserve"><value>Display name</value></data>
+  <data name="Browse" xml:space="preserve"><value>Browse …</value></data>
+  <data name="FilePath" xml:space="preserve"><value>File path</value></data>
+  <data name="PickFile" xml:space="preserve"><value>Select a file</value></data>
+  <data name="UniqueName" xml:space="preserve"><value>Choose an existing file and a unique name.</value></data>
+  <data name="AddModFiles" xml:space="preserve"><value>Add mods and files</value></data>
+  <data name="AddModFolder" xml:space="preserve"><value>Add a mod folder</value></data>
+  <data name="ModCount" xml:space="preserve"><value>{0} of {1} enabled</value></data>
+  <data name="Off" xml:space="preserve"><value>Off</value></data>
+  <data name="HostGame" xml:space="preserve"><value>Host game</value></data>
+  <data name="JoinGame" xml:space="preserve"><value>Join game</value></data>
+  <data name="Coop" xml:space="preserve"><value>Co-op</value></data>
+  <data name="ZdlProfiles" xml:space="preserve"><value>ZDL profiles</value></data>
+  <data name="IniConfigs" xml:space="preserve"><value>INI configurations</value></data>
+  <data name="ProfileLoaded" xml:space="preserve"><value>Profile loaded · {0}</value></data>
+  <data name="ProfileSaved" xml:space="preserve"><value>Profile saved · {0}</value></data>
+  <data name="ConfigImported" xml:space="preserve"><value>Configuration imported · {0}</value></data>
+  <data name="ConfigSaved" xml:space="preserve"><value>Configuration saved · {0}</value></data>
+  <data name="ResetPrompt" xml:space="preserve"><value>Reset the library, launch profile, and settings?</value></data>
+  <data name="ChooseAssociations" xml:space="preserve"><value>Select the file types that should show {0} under “Open with”.</value></data>
+  <data name="AssociationsUpdated" xml:space="preserve"><value>File associations updated.</value></data>
+  <data name="NoPort" xml:space="preserve"><value>Add a source port in the library.</value></data>
+  <data name="PortAliasMissing" xml:space="preserve"><value>Source port missing from library · {0}</value></data>
+  <data name="IwadAliasMissing" xml:space="preserve"><value>Base game missing from library · {0}</value></data>
+  <data name="WorkingDirectory" xml:space="preserve"><value>Working directory</value></data>
+  <data name="CopyCommand" xml:space="preserve"><value>Copy command</value></data>
+  <data name="PortFileMissing" xml:space="preserve"><value>Source port file not found: {0}</value></data>
+  <data name="IwadFileMissing" xml:space="preserve"><value>IWAD file not found: {0}</value></data>
+  <data name="ModFileMissing" xml:space="preserve"><value>Mod file not found: {0}</value></data>
+  <data name="PortStarted" xml:space="preserve"><value>Started {0}.</value></data>
+  <data name="DefaultIwad" xml:space="preserve"><value>Default IWAD</value></data>
+  <data name="AllFiles" xml:space="preserve"><value>All files</value></data>
+  <data name="DoomResources" xml:space="preserve"><value>Doom resources</value></data>
+  <data name="NoZdlConfig" xml:space="preserve"><value>This file does not contain a QZDL configuration.</value></data>
+  <data name="InvalidRange" xml:space="preserve"><value>{0} must be between {1} and {2}.</value></data>
+  <data name="InvalidHost" xml:space="preserve"><value>Enter a valid host address.</value></data>
+  <data name="FailedStart" xml:space="preserve"><value>The source port could not be started.</value></data>
+  <data name="InvalidArguments" xml:space="preserve"><value>Could not read the launch arguments.</value></data>
+  <data name="GameMode" xml:space="preserve"><value>Game mode</value></data>
+  <data name="SinglePlayer" xml:space="preserve"><value>Single player</value></data>
+  <data name="Connection" xml:space="preserve"><value>Connection</value></data>
+  <data name="NetworkPortOptional" xml:space="preserve"><value>Network port (optional)</value></data>
+  <data name="NetworkPort" xml:space="preserve"><value>Network port</value></data>
+  <data name="HostAddress" xml:space="preserve"><value>Host address</value></data>
+  <data name="FragLimit" xml:space="preserve"><value>Frag limit</value></data>
+  <data name="TimeLimitMinutes" xml:space="preserve"><value>Time limit (minutes)</value></data>
+  <data name="TimeLimit" xml:space="preserve"><value>Time limit</value></data>
+  <data name="ChooseFlags" xml:space="preserve"><value>Choose DMFlags …</value></data>
+  <data name="PlayerCount" xml:space="preserve"><value>Player count</value></data>
+  <data name="NetworkMode" xml:space="preserve"><value>Network mode</value></data>
+  <data name="TicDup" xml:space="preserve"><value>Tic duplication</value></data>
+  <data name="ExtraTic" xml:space="preserve"><value>Extra tic</value></data>
+  <data name="Saves" xml:space="preserve"><value>Saved games</value></data>
+  <data name="SavedGameOptional" xml:space="preserve"><value>Saved game (optional)</value></data>
+  <data name="InvalidFlags" xml:space="preserve"><value>Correct the numeric values for DMFlags and DMFlags2 first.</value></data>
+  <data name="ZdoomFlags" xml:space="preserve"><value>DMFlags for ZDoom</value></data>
+  <data name="FallDamage" xml:space="preserve"><value>Falling damage</value></data>
+  <data name="Jump" xml:space="preserve"><value>Jumping</value></data>
+  <data name="Freelook" xml:space="preserve"><value>Freelook</value></data>
+  <data name="Crouch" xml:space="preserve"><value>Crouching</value></data>
+  <data name="Disallow" xml:space="preserve"><value>Disallow</value></data>
+  <data name="Force" xml:space="preserve"><value>Force on</value></data>
+  <data name="Reserved" xml:space="preserve"><value>Reserved (3)</value></data>
+  <data name="Flag0" xml:space="preserve"><value>No health items</value></data>
+  <data name="Flag1" xml:space="preserve"><value>No power-ups</value></data>
+  <data name="Flag2" xml:space="preserve"><value>Weapons stay</value></data>
+  <data name="Flag6" xml:space="preserve"><value>Stay on the same map</value></data>
+  <data name="Flag7" xml:space="preserve"><value>Spawn farthest away</value></data>
+  <data name="Flag8" xml:space="preserve"><value>Force respawn</value></data>
+  <data name="Flag9" xml:space="preserve"><value>No armor</value></data>
+  <data name="Flag10" xml:space="preserve"><value>No level exit</value></data>
+  <data name="Flag11" xml:space="preserve"><value>Unlimited ammo</value></data>
+  <data name="Flag12" xml:space="preserve"><value>No monsters</value></data>
+  <data name="Flag13" xml:space="preserve"><value>Monsters respawn</value></data>
+  <data name="Flag14" xml:space="preserve"><value>Items respawn</value></data>
+  <data name="Flag15" xml:space="preserve"><value>Fast monsters</value></data>
+  <data name="Flag20" xml:space="preserve"><value>Host sets field of view</value></data>
+  <data name="Flag21" xml:space="preserve"><value>No multiplayer weapons in co-op</value></data>
+  <data name="Flag24" xml:space="preserve"><value>Lose inventory in co-op</value></data>
+  <data name="Flag25" xml:space="preserve"><value>Lose keys in co-op</value></data>
+  <data name="Flag26" xml:space="preserve"><value>Lose weapons in co-op</value></data>
+  <data name="Flag27" xml:space="preserve"><value>Lose armor in co-op</value></data>
+  <data name="Flag28" xml:space="preserve"><value>Lose power-ups in co-op</value></data>
+  <data name="Flag29" xml:space="preserve"><value>Lose ammo in co-op</value></data>
+  <data name="Flag30" xml:space="preserve"><value>Halve ammo in co-op</value></data>
+  <data name="Flag2_1" xml:space="preserve"><value>Drop weapon on death</value></data>
+  <data name="Flag2_4" xml:space="preserve"><value>No team switching</value></data>
+  <data name="Flag2_6" xml:space="preserve"><value>Double ammo</value></data>
+  <data name="Flag2_7" xml:space="preserve"><value>Health over 100% drains</value></data>
+  <data name="Flag2_8" xml:space="preserve"><value>Disable BFG freelook</value></data>
+  <data name="Flag2_9" xml:space="preserve"><value>Barrels respawn</value></data>
+  <data name="Flag2_10" xml:space="preserve"><value>Respawn protection</value></data>
+  <data name="Flag2_12" xml:space="preserve"><value>Respawn where you died</value></data>
+  <data name="Flag2_13" xml:space="preserve"><value>Keep frags</value></data>
+  <data name="Flag2_14" xml:space="preserve"><value>No respawn</value></data>
+  <data name="Flag2_15" xml:space="preserve"><value>Lose a frag on death</value></data>
+  <data name="Flag2_16" xml:space="preserve"><value>Unlimited inventory</value></data>
+  <data name="Flag2_17" xml:space="preserve"><value>Kill all monsters before exiting</value></data>
+  <data name="Flag2_18" xml:space="preserve"><value>No automap</value></data>
+  <data name="Flag2_19" xml:space="preserve"><value>Hide allies on automap</value></data>
+  <data name="Flag2_20" xml:space="preserve"><value>No ally camera</value></data>
+  <data name="Flag2_21" xml:space="preserve"><value>Allow chase camera</value></data>
+  <data name="Flag2_22" xml:space="preserve"><value>No suicide</value></data>
+  <data name="Flag2_23" xml:space="preserve"><value>No autoaim</value></data>
+  <data name="Flag2_24" xml:space="preserve"><value>Switch weapons without checking ammo</value></data>
+  <data name="Flag2_25" xml:space="preserve"><value>Kill spawned monsters with their boss</value></data>
+  <data name="Flag2_26" xml:space="preserve"><value>Exclude monsters in exit sectors</value></data>
+  <data name="Flag2_27" xml:space="preserve"><value>Invisibility after respawn</value></data>
+  <data name="DetectedVersionHint" xml:space="preserve"><value>Detected from the file.</value></data>
+  <data name="ManualVersionHint" xml:space="preserve"><value>Enter a version if known. Clear the field to return to automatic detection.</value></data>
+</root>

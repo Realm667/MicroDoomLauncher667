@@ -1,0 +1,47 @@
+# Micro Doom Launcher 667
+
+Kompakter Doom-Launcher für Windows auf Basis von WPF und .NET 10. Die x64-Ausgabe ist eine einzelne EXE und verwendet die installierte .NET 10 Desktop Runtime.
+
+Die Oberfläche startet auf Englisch. Unter **Settings → Language** kannst du direkt zu Deutsch, Französisch, Spanisch oder Italienisch wechseln. Die Auswahl wird gespeichert.
+
+[Startansicht](docs/screenshots/launch.png) · [Bibliothek](docs/screenshots/library.png) · [Windows-Download](https://github.com/Realm667/MicroDoomLauncher667/releases/latest)
+
+## Spiel starten
+
+1. In **Bibliothek** die ausführbare Datei des Source Ports hinzufügen, etwa GZDoom oder UZDoom. Dort lassen sich auch IWADs hinzufügen sowie vorhandene Ordner nach Ports und IWADs durchsuchen.
+2. Unter **Start** den Port und das Basisspiel auswählen. **Standard des Source Ports** lässt die IWAD-Auswahl beim Port.
+3. Mods, Patches, Konfigurationen oder Ordner hinzufügen oder ins Fenster ziehen. Die Pfeile ändern die Ladereihenfolge. Das Häkchen steuert, welche Einträge geladen werden.
+4. Optional Map, Schwierigkeit, Startparameter oder eine Mehrspielersitzung festlegen. **Startbefehl** zeigt die Argumente und das Arbeitsverzeichnis. **F5** startet das Spiel.
+
+Die Map-Liste liest WAD- und UDMF-Maps sowie die `maps/`-Einträge in ZIP-basierten Archiven und Mod-Ordnern. Eine Map kann auch direkt eingegeben werden. Ressourcen in 7z-basierten Archiven werden zum Laden an den Port übergeben. Die verfügbaren Mehrspieleroptionen richten sich nach dem gewählten Port.
+
+Bibliothek und Spielauswahl zeigen die Versionsangabe für jeden importierten Source Port und jedes importierte Basisspiel. Der Launcher liest die Versionsressourcen von EXEs und erkennt bekannte IWAD-Ausgaben anhand ihrer Prüfsummen oder eingebetteter Versionsinformationen. Bei nicht identifizierbaren Dateien steht **Unknown** in der gewählten Oberflächensprache. [Referenz für IWAD-Prüfsummen](https://github.com/Doom-Utils/iwad-patches)
+
+Bei unbekannter Version kannst du in der Bibliothek über **Edit → Version** eine Angabe hinterlegen. Sie wird beim Übernehmen gespeichert und beim Konfigurationsexport mitgenommen. Leere das Feld, um die manuelle Angabe zu entfernen. Eine später erkannte Dateiversion hat Vorrang vor der manuellen Angabe.
+
+## Profile und Einstellungen
+
+- **Profile** öffnet und speichert `.zdl`-Profile und importiert oder exportiert die Bibliothek mit den Startoptionen als QZDL-`.ini`. `.zdl`-Profile ordnen Port und IWAD über deren Anzeigenamen zu.
+- **Einstellungen** enthält globale Startparameter, die automatische Wiederherstellung der Mod-Liste und Explorer-Zuordnungen für den aktuellen Windows-Benutzer. Lokale Einstellungen liegen unter `%LOCALAPPDATA%\QZDL4\settings.json`. Beim ersten Start lässt sich eine `zdl.ini` neben der EXE automatisch einlesen.
+- Die bestehenden Einstellungen und Dateizuordnungen werden erkannt. Unter **Settings → File associations** lässt sich der Explorer-Eintrag auf die neu benannte EXE umstellen.
+- `.ini`, `.zdl` und Mod-Pfade lassen sich auch beim Aufruf als Argumente übergeben. Bei aktiviertem Direktstart startet ein übergebener `.zdl`-Aufruf nach erfolgreichem Laden des Profils den Port sofort.
+
+| Taste | Aktion |
+| --- | --- |
+| F5 | Spiel starten |
+| Strg+O | `.zdl` öffnen |
+| Strg+S | `.zdl` speichern |
+| Strg+D | Mod-Dateien hinzufügen |
+| Alt+↑ / Alt+↓ | Gewählte Mods verschieben |
+| Entf | Gewählte Mods entfernen |
+
+## Bauen
+
+```powershell
+dotnet build -c Release
+dotnet publish -c Release -r win-x64 -p:SelfContained=false -p:PublishSelfContained=false -p:PublishSingleFile=true -p:DebugType=None -o bin/MicroDoomLauncher667-win-x64
+```
+
+Ein Git-Tag wie `v1.1.1` veröffentlicht das passende Windows-x64-Paket auf GitHub. Die Tag-Version muss mit `<Version>` im Projekt übereinstimmen.
+
+Der Funktionsumfang und die Dateiformate orientieren sich an [QZDL 3.1.1 im Internet Archive](https://archive.org/details/qzdl-3-1.1) und am [Quellstand von lcferrum](https://github.com/lcferrum/qzdl/tree/3-1.1). Als Gestaltungsreferenz dient [Doom Launcher 667](https://www.realm667.com/projects/tools/doom-launcher).

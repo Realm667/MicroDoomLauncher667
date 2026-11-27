@@ -1,0 +1,104 @@
+using System.Runtime.InteropServices;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Interop;
+using System.Windows.Media;
+using static QZDL4.Localization;
+
+namespace QZDL4;
+
+internal sealed class LauncherDialog : Window
+{
+    private readonly StackPanel actions;
+    public StackPanel Form { get; } = new();
+
+    public LauncherDialog(Window owner, string title, double width = 460, string? accept = "Apply", bool acceptByDefault = true)
+    {
+        Owner = owner;
+        Title = title;
+        Icon = owner.Icon;
+        Width = width;
+        MaxHeight = Math.Min(720, SystemParameters.WorkArea.Height - 40);
+        SizeToContent = SizeToContent.Height;
+        ResizeMode = ResizeMode.NoResize;
+        WindowStartupLocation = WindowStartupLocation.CenterOwner;
+        ShowInTaskbar = false;
+        FontFamily = owner.FontFamily;
+        FontSize = owner.FontSize;
+        Background = (Brush)FindResource("Canvas");
+        Foreground = (Brush)FindResource("Ink");
+        SourceInitialized += (_, _) => ApplyDarkTitle(this);
+
+        var root = new DockPanel { Margin = new(19), LastChildFill = true };
+        var heading = new TextBlock { Text = title, Style = (Style)FindResource("SectionTitle"), Margin = new(0, 0, 0, 14) };
+        DockPanel.SetDock(heading, Dock.Top);
+        root.Children.Add(heading);
+        actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new(0, 12, 0, 0) };
+        DockPanel.SetDock(actions, Dock.Bottom);
+        root.Children.Add(actions);
+        var close = new Button { Content = T(accept is null ? "Close" : "Cancel"), IsCancel = true, IsDefault = !acceptByDefault || accept is null, MinWidth = 87 };
+        actions.Children.Add(close);
+        if (accept is not null)
+        {
+            var okay = AddButton(T(accept), () =>
+            {
+                if (Validate?.Invoke() ?? true)
+                    DialogResult = true;
+            });
+            okay.IsDefault = acceptByDefault;
+        }
+        root.Children.Add(new ScrollViewer { Content = Form, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
+        Content = root;
+    }
+
+    public Func<bool>? Validate { get; set; }
+
+    public static bool ShowMessage(Window owner, string title, string message, string? accept = null)
+    {
+        var dialog = new LauncherDialog(owner, title, accept: accept, acceptByDefault: false);
+        dialog.Form.Children.Add(new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap });
+        return dialog.ShowDialog() == true;
+    }
+
+    public Button AddButton(string caption, Action click)
+    {
+        var button = new Button { Content = caption, MinWidth = 90, Margin = new(7, 0, 0, 0) };
+        button.Click += (_, _) => click();
+        actions.Children.Add(button);
+        return button;
+    }
+
+    public TextBox Field(string label, string value, Panel? panel = null)
+    {
+        var text = new TextBox { Text = value };
+        AddField(label, text, panel);
+        return text;
+    }
+
+    public ComboBox Choice(string label, string[] items, int selection, Panel? panel = null)
+    {
+        var choice = new ComboBox { ItemsSource = items, SelectedIndex = selection };
+        AddField(label, choice, panel);
+        return choice;
+    }
+
+    public void AddField(string label, FrameworkElement input, Panel? container = null)
+    {
+        var row = new StackPanel { Margin = new(0, 0, 0, 9) };
+        row.Children.Add(new TextBlock { Text = label, Style = (Style)FindResource("FieldLabel") });
+        System.Windows.Automation.AutomationProperties.SetName(input, label);
+        row.Children.Add(input);
+        (container ?? Form).Children.Add(row);
+    }
+
+    internal static void ApplyDarkTitle(Window window)
+    {
+        var enabled = 1;
+        var handle = new WindowInteropHelper(window).Handle;
+        if (DwmSetWindowAttribute(handle, 20, ref enabled, sizeof(int)) != 0)
+            DwmSetWindowAttribute(handle, 19, ref enabled, sizeof(int));
+    }
+
+    [DllImport("dwmapi.dll")]
+    private static extern int DwmSetWindowAttribute(IntPtr window, int attribute, ref int value, int size);
+}

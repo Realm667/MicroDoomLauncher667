@@ -1,0 +1,50 @@
+<UserControl x:Class="QZDL4.LibraryPanel" x:Name="Panel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <DataTemplate x:Key="EntryRow">
+            <StackPanel ToolTip="{Binding Path}">
+                <DockPanel>
+                    <ContentControl DockPanel.Dock="Right" Content="{Binding}" Style="{StaticResource VersionContent}" Margin="8,0,0,0"/>
+                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                </DockPanel>
+                <TextBlock Text="{Binding Path}" FontSize="11" Foreground="{StaticResource Muted}" TextTrimming="CharacterEllipsis"
+                           Visibility="{Binding PathsVisible, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BooleanVisibility}}"/>
+            </StackPanel>
+        </DataTemplate>
+    </UserControl.Resources>
+    <Border Style="{StaticResource Card}">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <TextBlock Text="{Binding Header, ElementName=Panel}" Style="{StaticResource SectionTitle}" Margin="0,0,0,12"/>
+            <Border Grid.Row="1" Background="{StaticResource Input}" BorderBrush="{StaticResource Stroke}" BorderThickness="1"
+                    CornerRadius="8" Padding="3" AllowDrop="True" DragOver="OnDragOver" Drop="OnDrop">
+                <Grid>
+                    <ListBox x:Name="List" ItemTemplate="{StaticResource EntryRow}" SelectionChanged="SelectionChanged" MouseDoubleClick="Edit"
+                             AutomationProperties.Name="{Binding Header, ElementName=Panel}"/>
+                    <TextBlock x:Name="Empty" Text="{Binding EmptyText, ElementName=Panel}" Style="{StaticResource MutedText}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" IsHitTestVisible="False" Margin="13"/>
+                </Grid>
+            </Border>
+            <DockPanel Grid.Row="2" Margin="0,10,0,0">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button x:Name="Up" Content="↑" Width="33" Padding="0" Click="MoveUp" AutomationProperties.Name="{DynamicResource Loc.MoveUp}"/>
+                    <Button x:Name="Down" Content="↓" Width="33" Padding="0" Click="MoveDown" Margin="4,0,0,0" AutomationProperties.Name="{DynamicResource Loc.MoveDown}"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <Button x:Name="EditButton" Content="{DynamicResource Loc.Edit}" Click="Edit"/>
+                    <Button x:Name="RemoveButton" Content="{DynamicResource Loc.Remove}" Click="Remove" Margin="4,0,0,0"/>
+                </StackPanel>
+            </DockPanel>
+            <WrapPanel Grid.Row="3" Margin="0,9,0,0">
+                <Button Content="{Binding AddLabel, ElementName=Panel}" Click="Add" Margin="0,0,5,0"/>
+                <Button Content="{DynamicResource Loc.ScanFolder}" Click="Discover" ToolTip="{DynamicResource Loc.ScanFolderHint}"/>
+            </WrapPanel>
+        </Grid>
+    </Border>
+</UserControl>
