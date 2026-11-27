@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using System.IO;
 using System.IO.Compression;
 using System.Text;
@@ -8,6 +9,11 @@ namespace QZDL4;
 
 internal static class DoomFiles
 {
+    private const int MaxIwadInfoLength = 64 * 1024;
+    private static readonly Regex IwadInfoToken = new(
+        """//[^\r\n]*|/\*.*?\*/|"(?:\\.|[^"\\])*"|[^\s{}=",;/]+|[^\s]""",
+        RegexOptions.Singleline | RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
+
     public static string ModFilter =>
         $"{T("DoomResources")}|*.wad;*.iwad;*.pk3;*.ipk3;*.zip;*.7z;*.pk7;*.ipk7;*.p7z;*.pkz;*.pke;*.deh;*.bex;*.cfg|{T("AllFiles")}|*.*";
     public static string IwadFilter => $"IWADs|*.wad;*.iwad;*.ipk3;*.ipk7;*.pk3;*.pk7|{T("AllFiles")}|*.*";
@@ -48,9 +54,6 @@ internal static class DoomFiles
 
     private static bool IsIwad(string path)
     {
-        if (IwadCatalog.NameFor(Path.GetFileNameWithoutExtension(path)) is not null ||
-            Path.GetExtension(path).ToLowerInvariant() is ".ipk3" or ".ipk7" or ".iwad")
-            return true;
         try
         {
             using var stream = File.OpenRead(path);
@@ -62,16 +65,66 @@ internal static class DoomFiles
             if (signature.StartsWith("PK"u8))
             {
                 using var zip = new ZipArchive(stream, ZipArchiveMode.Read);
-                return zip.Entries.Any(entry => entry.FullName.Equals("IWADINFO", StringComparison.OrdinalIgnoreCase) ||
-                    entry.FullName.Equals("IWADINFO.txt", StringComparison.OrdinalIgnoreCase)) ||
-                    IwadCatalog.Identify(IwadCatalog.ArchiveLumps(zip)) is not null;
+                return IsIwadArchive(zip);
             }
-            return ReadWad(stream, CancellationToken.None, identifyIwad: true).IsIwad;
+            if (signature.SequenceEqual("PWAD"u8))
+                return IwadCatalog.NameFor(Path.GetFileNameWithoutExtension(path)) is not null ||
+                    ReadWad(stream, CancellationToken.None, identifyIwad: true).IsIwad;
+
+            // Keep support for explicitly marked 7z IWADs without treating renamed ZIPs as 7z.
+            if (!Path.GetExtension(path).Equals(".ipk7", StringComparison.OrdinalIgnoreCase) ||
+                !signature.SequenceEqual(new byte[] { 0x37, 0x7a, 0xbc, 0xaf }))
+                return false;
+            stream.Position = 4;
+            return stream.ReadByte() == 0x27 && stream.ReadByte() == 0x1c;
         }
         catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException or NotSupportedException)
         {
             return false;
         }
+    }
+
+    private static bool IsIwadArchive(ZipArchive archive)
+    {
+        var info = archive.Entries.LastOrDefault(entry =>
+            entry.FullName.Equals("IWADINFO", StringComparison.OrdinalIgnoreCase) ||
+            entry.FullName.Equals("IWADINFO.txt", StringComparison.OrdinalIgnoreCase));
+        if (info is null)
+            return IwadCatalog.Identify(IwadCatalog.ArchiveLumps(archive)) is not null;
+
+        using var data = info.Open();
+        return IsStandaloneIwadInfo(data, info.Length);
+    }
+
+    private static bool IsStandaloneIwadInfo(Stream stream, long length)
+    {
+        if (length is < 1 or > MaxIwadInfoLength)
+            return false;
+        var buffer = new byte[(int)length];
+        stream.ReadExactly(buffer);
+        var tokens = IwadInfoToken.Matches(Encoding.UTF8.GetString(buffer).Trim('\uFEFF', '\0'))
+            .Select(match => match.Value)
+            .Where(token => !token.StartsWith("//", StringComparison.Ordinal) &&
+                !token.StartsWith("/*", StringComparison.Ordinal))
+            .ToArray();
+
+        // An engine catalog lists several definitions or global Names/Order blocks.
+        if (tokens.Length < 6 || !tokens[0].Equals("IWAD", StringComparison.OrdinalIgnoreCase) ||
+            tokens[1] != "{" || tokens[^1] != "}")
+            return false;
+
+        var hasName = false;
+        for (var index = 2; index < tokens.Length - 1; index++)
+        {
+            var token = tokens[index];
+            if (token is "{" or "}")
+                return false;
+            if (token.Equals("Name", StringComparison.OrdinalIgnoreCase) && index + 2 < tokens.Length - 1 &&
+                tokens[index + 1] == "=" && tokens[index + 2] is not ("{" or "}" or "=" or "," or ";" or "/" or "\"") &&
+                !string.IsNullOrWhiteSpace(tokens[index + 2].Trim('"')))
+                hasName = true;
+        }
+        return hasName;
     }
 
     public static MapResult Maps(string? iwad, IEnumerable<string> mods, CancellationToken cancellation)
@@ -153,7 +206,7 @@ internal static class DoomFiles
         var maps = new List<string>();
         var lumps = identifyIwad ? new HashSet<string>(StringComparer.OrdinalIgnoreCase) : null;
         var previous = "";
-        var info = false;
+        (int Position, int Size)? info = null;
         Span<byte> lump = stackalloc byte[16];
         for (var index = 0; index < count; index++)
         {
@@ -164,10 +217,18 @@ internal static class DoomFiles
             if (previous.Length > 0 && (name is "THINGS" or "TEXTMAP") && previous is not ("ENDMAP" or "THINGS" or "TEXTMAP"))
                 maps.Add(previous);
             lumps?.Add(name);
-            info |= name == "IWADINFO";
+            if (identifyIwad && name == "IWADINFO")
+                info = (BinaryPrimitives.ReadInt32LittleEndian(lump), BinaryPrimitives.ReadInt32LittleEndian(lump[4..]));
             previous = name;
         }
-        return (maps, info || (lumps is not null && IwadCatalog.Identify(lumps) is not null));
+        if (info is { } definition)
+        {
+            if (definition.Position < 12 || definition.Position + (long)definition.Size > stream.Length)
+                return (maps, false);
+            stream.Position = definition.Position;
+            return (maps, IsStandaloneIwadInfo(stream, definition.Size));
+        }
+        return (maps, lumps is not null && IwadCatalog.Identify(lumps) is not null);
     }
 }
 
