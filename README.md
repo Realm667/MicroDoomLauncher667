@@ -4,7 +4,7 @@ Kompakter Doom-Launcher für Windows auf Basis von WPF und .NET 10. Die x64-Ausg
 
 Die Oberfläche startet auf Englisch. Unter **Settings → Language** kannst du direkt zu Deutsch, Französisch, Spanisch oder Italienisch wechseln. Die Auswahl wird gespeichert.
 
-Unter **Settings → Theme** wechselst du direkt zwischen dem Standarddesign, sechs an Doom Launcher 667 angelehnten Paletten und den Retro-Themes Windows 3.11, Windows 95 und MS-DOS 6.22. Die Auswahl wird in der portablen `settings.json` gespeichert. [Paletten von Doom Launcher 667](https://github.com/Realm667/DoomLauncher667/tree/main/DoomLauncher.WinUI/Assets/Themes)
+Unter **Settings → Theme** wechselst du direkt zwischen dem Standarddesign, sechs an Doom Launcher 667 angelehnten Paletten und den Retro-Themes Windows 3.11 und MS-DOS 6.22. Die Auswahl wird in der portablen `settings.json` gespeichert. Eine zuvor gespeicherte Windows-95-Auswahl wechselt auf Windows 3.11. [Paletten von Doom Launcher 667](https://github.com/Realm667/DoomLauncher667/tree/main/DoomLauncher.WinUI/Assets/Themes)
 
 Das MS-DOS-Theme verwendet **PxPlus IBM VGA 9x16** von VileR aus dem Ultimate Oldschool PC Font Pack v2.2. Die Schrift wird unverändert mitgeliefert. [Schriftquelle](https://int10h.org/oldschool-pc-fonts/) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
 

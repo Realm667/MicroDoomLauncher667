@@ -53,7 +53,7 @@
             </DataTemplate.Triggers>
         </DataTemplate>
         <Style x:Key="LaunchSectionTitle" TargetType="TextBlock" BasedOn="{StaticResource SectionTitle}">
-            <Setter Property="FontSize" Value="17"/>
+            <Setter Property="FontSize" Value="{DynamicResource LaunchHeadingSize}"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
             <Setter Property="TextWrapping" Value="Wrap"/>
         </Style>
@@ -149,7 +149,7 @@
                         </ContextMenu>
                     </Button.ContextMenu>
                 </Button>
-                <TextBlock x:Name="ViewTitle" Text="{DynamicResource Loc.Start}" FontSize="24"
+                <TextBlock x:Name="ViewTitle" Text="{DynamicResource Loc.Start}" FontSize="{DynamicResource WindowHeadingSize}"
                            FontWeight="{DynamicResource InterfaceSemibold}" Foreground="{DynamicResource HeadingInk}" VerticalAlignment="Center"/>
             </DockPanel>
         </Border>
@@ -227,6 +227,7 @@
                                     <ListBox x:Name="ModsList" ItemTemplate="{StaticResource ModRow}" SelectionMode="Extended"
                                              SelectionChanged="ModSelectionChanged" MouseDoubleClick="ModsDoubleClick"
                                              AutomationProperties.Name="{DynamicResource Loc.LoadOrder}"/>
+                                    <Control Style="{StaticResource ControlBevel}" Tag="True"/>
                                     <StackPanel x:Name="ModEmpty" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" Margin="12">
                                         <Border Width="44" Height="44" CornerRadius="{DynamicResource CornerPanel}" Background="{DynamicResource Surface}"
                                                 BorderBrush="{DynamicResource Stroke}" BorderThickness="1" Visibility="{DynamicResource ThemeIconsVisibility}">
@@ -367,8 +368,12 @@
                         DockPanel.Dock="Right" Click="Launch" ToolTip="{DynamicResource Loc.PlayHint}"/>
                 <Button x:Name="LaunchCommandButton" Content="{DynamicResource Loc.Command}" DockPanel.Dock="Right" Click="PreviewCommand"
                         Margin="0,0,9,0" Padding="12,6" VerticalAlignment="Center"/>
-                <TextBlock x:Name="Status" Style="{StaticResource MutedText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
-                           AutomationProperties.LiveSetting="Polite" Margin="0,0,12,0"/>
+                <DockPanel>
+                    <TextBlock Text="&gt;" DockPanel.Dock="Left" VerticalAlignment="Center" Margin="0,0,6,0"
+                               FontFamily="{DynamicResource CommandFont}" Visibility="{DynamicResource CommandPromptVisibility}"/>
+                    <TextBlock x:Name="Status" Style="{StaticResource MutedText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                               AutomationProperties.LiveSetting="Polite" Margin="0,0,12,0"/>
+                </DockPanel>
             </DockPanel>
         </Border>
     </Grid>

@@ -6,9 +6,10 @@ namespace QZDL4;
 internal static class LauncherThemes
 {
     internal const string DefaultId = "micro";
+    private const string Windows311Id = "windows-3.11";
 
     internal sealed record Option(string Id, string Name, Look Appearance, Palette Colors);
-    internal enum Look { Dark, Light, Windows311, Windows95, Dos }
+    internal enum Look { Dark, Light, Windows311, Dos }
 
     internal sealed record Palette(
         string Canvas, string Sidebar, string Surface, string Input, string Stroke, string Hover, string Selected,
@@ -38,12 +39,9 @@ internal static class LauncherThemes
         new("zdoom", "ZDoom", Look.Dark, new(
             "242629", "1C1E20", "2D3034", "242629", "5D6268", "393C40", "542D33",
             "FFFFFF", "C9CBCD", "9D0005", "AF1117", "C4262B", "FFFFFF", "FF9985", "FF9399")),
-        new("windows-3.11", "Windows 3.11", Look.Windows311, new(
+        new(Windows311Id, "Windows 3.11", Look.Windows311, new(
             "C0C0C0", "D8D8D8", "C0C0C0", "FFFFFF", "000000", "D4D4D4", "000080",
             "000000", "3E3E3E", "C0C0C0", "D4D4D4", "000080", "000000", "800000", "000080", "FFFFFF")),
-        new("windows-95", "Windows 95", Look.Windows95, new(
-            "C0C0C0", "C0C0C0", "C0C0C0", "FFFFFF", "808080", "D4D0C8", "000080",
-            "000000", "414141", "C0C0C0", "D4D0C8", "008080", "000000", "800000", "000080", "FFFFFF")),
         new("ms-dos", "MS-DOS 6.22", Look.Dos, new(
             "000000", "000000", "000000", "000000", "555555", "252525", "AAAAAA",
             "AAAAAA", "AAAAAA", "AAAAAA", "FFFFFF", "FFFFFF", "000000", "FFFFFF", "FFFFFF", "000000"))
@@ -58,18 +56,20 @@ internal static class LauncherThemes
     private static ResourceDictionary? appliedPalette;
     internal static IReadOnlyList<Option> Options => Presets;
     internal static Option Current { get; private set; } = Presets[0];
-    internal static bool DarkCaption => Current.Appearance is Look.Dark or Look.Dos or Look.Windows311 or Look.Windows95;
-    internal static bool SquareCaption => Current.Appearance is Look.Dos or Look.Windows311 or Look.Windows95;
+    internal static bool DarkCaption => Current.Appearance != Look.Light;
+    internal static bool SquareCaption => Current.Appearance is Look.Dos or Look.Windows311;
     internal static Color CaptionBackground => ReadColor(Current.Appearance switch
     {
-        Look.Windows311 or Look.Windows95 => "000080",
+        Look.Windows311 => "000080",
         _ => Current.Colors.Sidebar
     });
-    internal static Color CaptionForeground => ReadColor(Current.Appearance is Look.Windows311 or Look.Windows95
+    internal static Color CaptionForeground => ReadColor(Current.Appearance == Look.Windows311
         ? "FFFFFF" : Current.Colors.Ink);
 
     internal static void Apply(string? id)
     {
+        if (string.Equals(id, "windows-95", StringComparison.OrdinalIgnoreCase))
+            id = Windows311Id;
         Current = Array.Find(Presets, theme => string.Equals(theme.Id, id, StringComparison.OrdinalIgnoreCase)) ?? Presets[0];
         if (Application.Current is not { } application)
             return;
@@ -93,12 +93,12 @@ internal static class LauncherThemes
         Brush("AccentText", palette.AccentText ?? palette.Accent);
         Brush("SelectionInk", palette.SelectionInk ?? palette.Ink);
         Brush("NavSelectionInk", palette.SelectionInk ?? palette.AccentText ?? palette.Accent);
-        Brush("TabMarker", Current.Appearance == Look.Windows95 ? palette.Focus : palette.AccentText ?? palette.Accent);
+        Brush("TabMarker", palette.AccentText ?? palette.Accent);
         Brush("CheckedBox", palette.Accent);
         Brush("Checkmark", palette.AccentInk);
         Brush("Error", palette.Error);
         Brush("MenuBackground", Current.Appearance == Look.Windows311 ? palette.Input : palette.Surface);
-        Brush("DropdownBackground", Current.Appearance is Look.Windows311 or Look.Windows95 ? palette.Input : palette.Surface);
+        Brush("DropdownBackground", Current.Appearance == Look.Windows311 ? palette.Input : palette.Surface);
 
         if (SquareCaption)
         {
@@ -109,19 +109,19 @@ internal static class LauncherThemes
             Brush("CheckedBox", palette.Input);
             Brush("Checkmark", palette.Ink);
         }
-        if (Current.Appearance is Look.Windows311 or Look.Windows95)
+        if (Current.Appearance == Look.Windows311)
         {
             resources["InterfaceFont"] = new FontFamily("Microsoft Sans Serif");
+            resources["WindowHeadingSize"] = 19d;
+            resources["SectionHeadingSize"] = 16d;
+            resources["LaunchHeadingSize"] = 16d;
             resources["BevelVisibility"] = Visibility.Visible;
             resources["ModernDropVisibility"] = Visibility.Collapsed;
-            if (Current.Appearance == Look.Windows95)
-                resources["InnerBevelVisibility"] = Visibility.Visible;
-            else
-            {
-                Brush("BevelShadow", "808080");
-                resources["CornerSecondary"] = new CornerRadius(2);
-                resources["CornerButton"] = new CornerRadius(2);
-            }
+            resources["ClassicFocusVisibility"] = Visibility.Visible;
+            resources["CheckmarkSize"] = 13d;
+            Brush("BevelShadow", "808080");
+            resources["CornerSecondary"] = new CornerRadius(2);
+            resources["CornerButton"] = new CornerRadius(2);
         }
         if (Current.Appearance == Look.Dos)
         {
@@ -132,8 +132,12 @@ internal static class LauncherThemes
             resources["InterfaceTextRendering"] = TextRenderingMode.Aliased;
             resources["InterfaceSemibold"] = FontWeights.Normal;
             resources["InterfaceBold"] = FontWeights.Normal;
+            resources["WindowHeadingSize"] = 16d;
+            resources["SectionHeadingSize"] = 16d;
+            resources["LaunchHeadingSize"] = 16d;
             resources["ThemeIconsVisibility"] = Visibility.Collapsed;
             resources["CommandPromptVisibility"] = Visibility.Visible;
+            resources["TerminalButtonVisibility"] = Visibility.Visible;
             resources["ArgumentPadding"] = new Thickness(27, 4, 9, 4);
         }
 

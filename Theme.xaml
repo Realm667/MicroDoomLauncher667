@@ -24,8 +24,6 @@
     <SolidColorBrush x:Key="Checkmark" Color="#071013"/>
     <SolidColorBrush x:Key="BevelLight" Color="#FFFFFF"/>
     <SolidColorBrush x:Key="BevelShadow" Color="#404040"/>
-    <SolidColorBrush x:Key="BevelInnerLight" Color="#DFDFDF"/>
-    <SolidColorBrush x:Key="BevelInnerShadow" Color="#808080"/>
     <SolidColorBrush x:Key="MenuBackground" Color="#222426"/>
     <SolidColorBrush x:Key="DropdownBackground" Color="#222426"/>
     <FontFamily x:Key="InterfaceFont">Segoe UI</FontFamily>
@@ -33,6 +31,10 @@
     <TextRenderingMode x:Key="InterfaceTextRendering">Auto</TextRenderingMode>
     <FontWeight x:Key="InterfaceSemibold">SemiBold</FontWeight>
     <FontWeight x:Key="InterfaceBold">Bold</FontWeight>
+    <sys:Double x:Key="WindowHeadingSize">24</sys:Double>
+    <sys:Double x:Key="SectionHeadingSize">19</sys:Double>
+    <sys:Double x:Key="LaunchHeadingSize">17</sys:Double>
+    <sys:Double x:Key="CheckmarkSize">16</sys:Double>
     <sys:String x:Key="CheckGlyph">✓</sys:String>
     <CornerRadius x:Key="CornerMark">1</CornerRadius>
     <CornerRadius x:Key="CornerThumb">3</CornerRadius>
@@ -46,7 +48,8 @@
     <CornerRadius x:Key="CornerTab">7,7,0,0</CornerRadius>
     <CornerRadius x:Key="CornerLaunchPanel">0,10,10,10</CornerRadius>
     <Visibility x:Key="BevelVisibility">Collapsed</Visibility>
-    <Visibility x:Key="InnerBevelVisibility">Collapsed</Visibility>
+    <Visibility x:Key="ClassicFocusVisibility">Collapsed</Visibility>
+    <Visibility x:Key="TerminalButtonVisibility">Collapsed</Visibility>
     <Visibility x:Key="ModernDropVisibility">Visible</Visibility>
     <Visibility x:Key="ThemeIconsVisibility">Visible</Visibility>
     <Visibility x:Key="CommandPromptVisibility">Collapsed</Visibility>
@@ -57,17 +60,11 @@
         <Grid>
             <Border x:Name="BevelTop" BorderBrush="{DynamicResource BevelLight}" BorderThickness="1,1,0,0"/>
             <Border x:Name="BevelBottomEdge" BorderBrush="{DynamicResource BevelShadow}" BorderThickness="0,0,1,1"/>
-            <Border x:Name="InnerTop" Margin="1" BorderBrush="{StaticResource BevelInnerLight}" BorderThickness="1,1,0,0"
-                    Visibility="{DynamicResource InnerBevelVisibility}"/>
-            <Border x:Name="InnerBottom" Margin="1" BorderBrush="{StaticResource BevelInnerShadow}" BorderThickness="0,0,1,1"
-                    Visibility="{DynamicResource InnerBevelVisibility}"/>
         </Grid>
         <ControlTemplate.Triggers>
             <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" Value="True">
                 <Setter TargetName="BevelTop" Property="BorderBrush" Value="{DynamicResource BevelShadow}"/>
                 <Setter TargetName="BevelBottomEdge" Property="BorderBrush" Value="{DynamicResource BevelLight}"/>
-                <Setter TargetName="InnerTop" Property="BorderBrush" Value="{StaticResource BevelInnerShadow}"/>
-                <Setter TargetName="InnerBottom" Property="BorderBrush" Value="{StaticResource BevelInnerLight}"/>
             </DataTrigger>
         </ControlTemplate.Triggers>
     </ControlTemplate>
@@ -77,6 +74,15 @@
         <Setter Property="Focusable" Value="False"/>
         <Setter Property="IsTabStop" Value="False"/>
         <Setter Property="IsHitTestVisible" Value="False"/>
+    </Style>
+    <Style x:Key="ClassicFocusOutline" TargetType="Rectangle">
+        <Setter Property="Margin" Value="4"/>
+        <Setter Property="Stroke" Value="{DynamicResource Ink}"/>
+        <Setter Property="StrokeThickness" Value="1"/>
+        <Setter Property="StrokeDashArray" Value="1,1"/>
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Setter Property="IsHitTestVisible" Value="False"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
     </Style>
     <DataTemplate x:Key="VersionValue">
         <TextBlock x:Name="ReleaseVersion" Text="{Binding ReleaseLabel}" Foreground="{DynamicResource AccentText}" FontSize="11"
@@ -126,7 +132,7 @@
         <Setter Property="TextWrapping" Value="Wrap"/>
     </Style>
     <Style x:Key="SectionTitle" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="19"/>
+        <Setter Property="FontSize" Value="{DynamicResource SectionHeadingSize}"/>
         <Setter Property="FontWeight" Value="{DynamicResource InterfaceSemibold}"/>
         <Setter Property="Foreground" Value="{DynamicResource HeadingInk}"/>
     </Style>
@@ -162,6 +168,7 @@
                             <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" Margin="{TemplateBinding Padding}"
                                               VerticalAlignment="{TemplateBinding VerticalContentAlignment}" RecognizesAccessKey="True"/>
                             <Control Style="{StaticResource ControlBevel}" Tag="{Binding IsPressed, RelativeSource={RelativeSource TemplatedParent}}"/>
+                            <Rectangle x:Name="FocusOutline" Style="{StaticResource ClassicFocusOutline}"/>
                         </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
@@ -173,6 +180,7 @@
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
                             <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource AccentBlue}"/>
+                            <Setter TargetName="FocusOutline" Property="Visibility" Value="{DynamicResource ClassicFocusVisibility}"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Chrome" Property="Opacity" Value=".42"/>
@@ -196,6 +204,13 @@
                         <Grid>
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}"/>
                             <Control Style="{StaticResource ControlBevel}" Tag="{Binding IsPressed, RelativeSource={RelativeSource TemplatedParent}}"/>
+                            <Rectangle x:Name="FocusOutline" Style="{StaticResource ClassicFocusOutline}"/>
+                            <Grid Visibility="{DynamicResource TerminalButtonVisibility}" IsHitTestVisible="False">
+                                <Path Data="M 4,0 H 0 V 10 H 4" Stroke="{TemplateBinding Foreground}"
+                                      HorizontalAlignment="Left" VerticalAlignment="Center" Margin="7,0,0,0"/>
+                                <Path Data="M 0,0 H 4 V 10 H 0" Stroke="{TemplateBinding Foreground}"
+                                      HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                            </Grid>
                         </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
@@ -207,6 +222,7 @@
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
                             <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource AccentBlue}"/>
+                            <Setter TargetName="FocusOutline" Property="Visibility" Value="{DynamicResource ClassicFocusVisibility}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -392,7 +408,8 @@
             <Setter.Value>
                 <ControlTemplate TargetType="CheckBox">
                     <DockPanel Background="Transparent">
-                        <Border x:Name="Mark" Width="16" Height="16" VerticalAlignment="Center" CornerRadius="{DynamicResource CornerSmall}"
+                        <Border x:Name="Mark" Width="{DynamicResource CheckmarkSize}" Height="{DynamicResource CheckmarkSize}"
+                                VerticalAlignment="Center" CornerRadius="{DynamicResource CornerSmall}"
                                 Background="{DynamicResource Input}" BorderThickness="1" BorderBrush="{DynamicResource Muted}">
                             <TextBlock x:Name="Tick" Text="{DynamicResource CheckGlyph}" FontWeight="{DynamicResource InterfaceBold}" FontSize="11" Visibility="Hidden"
                                        Foreground="{DynamicResource Checkmark}" HorizontalAlignment="Center" VerticalAlignment="Center"/>

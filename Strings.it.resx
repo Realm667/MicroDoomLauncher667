@@ -34,7 +34,7 @@
   <data name="Remove" xml:space="preserve"><value>Rimuovi</value></data>
   <data name="RemoveSelected" xml:space="preserve"><value>Rimuovi la selezione (Canc)</value></data>
   <data name="Manage" xml:space="preserve"><value>Gestisci</value></data>
-  <data name="GameSetup" xml:space="preserve"><value>Configurazione partita</value></data>
+  <data name="GameSetup" xml:space="preserve"><value>Opzioni partita</value></data>
   <data name="SourcePort" xml:space="preserve"><value>Port del motore</value></data>
   <data name="SourcePorts" xml:space="preserve"><value>Port del motore</value></data>
   <data name="BaseGame" xml:space="preserve"><value>Gioco base (IWAD)</value></data>

@@ -32,6 +32,7 @@
                 <Grid>
                     <ListBox x:Name="List" ItemTemplate="{StaticResource EntryRow}" SelectionChanged="SelectionChanged" MouseDoubleClick="Edit"
                              AutomationProperties.Name="{Binding Header, ElementName=Panel}"/>
+                    <Control Style="{StaticResource ControlBevel}" Tag="True"/>
                     <TextBlock x:Name="Empty" Text="{Binding EmptyText, ElementName=Panel}" Style="{StaticResource MutedText}"
                                HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" IsHitTestVisible="False" Margin="13"/>
                 </Grid>
