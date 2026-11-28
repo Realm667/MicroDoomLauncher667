@@ -6,7 +6,7 @@ Die Oberfläche startet auf Englisch. Unter **Settings → Language** kannst du 
 
 Unter **Settings → Theme** wechselst du direkt zwischen sechs an Doom Launcher 667 angelehnten Paletten und den Retro-Themes **Windows 3.11**, **MS-DOS 6.22** und **Masters of Doom**. Standard ist **Dark**. Die Auswahl wird in der portablen `settings.json` gespeichert. Eine zuvor gespeicherte Auswahl von Micro Doom 667 wechselt auf Dark. Eine gespeicherte Windows-95-Auswahl wechselt auf Windows 3.11. [Paletten von Doom Launcher 667](https://github.com/Realm667/DoomLauncher667/tree/main/DoomLauncher.WinUI/Assets/Themes)
 
-MS-DOS 6.22 und Masters of Doom verwenden **PxPlus IBM VGA 9x16** von VileR aus dem Ultimate Oldschool PC Font Pack v2.2. Die Schrift wird unverändert mitgeliefert. [Schriftquelle](https://int10h.org/oldschool-pc-fonts/) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+MS-DOS 6.22 und Masters of Doom verwenden **PxPlus IBM VGA 9x16** von VileR aus dem Ultimate Oldschool PC Font Pack v2.2. Die Schrift wird unverändert mitgeliefert. Pro Monitor verwendet der Launcher die größte ganzzahlige Vergrößerung des 16-Pixel-Rasters, die in die eingestellte Skalierung passt. [Schriftquelle](https://int10h.org/oldschool-pc-fonts/) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
 
 [Startansicht](docs/screenshots/launch.png) · [Bibliothek](docs/screenshots/library.png) · [Windows-Download](https://github.com/Realm667/MicroDoomLauncher667/releases/latest)
 

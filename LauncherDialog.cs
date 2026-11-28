@@ -23,14 +23,16 @@ internal sealed class LauncherDialog : Window
         ResizeMode = ResizeMode.NoResize;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         ShowInTaskbar = false;
-        FontSize = owner.FontSize;
+        SetResourceReference(FontSizeProperty, "InterfaceBodySize");
         SetResourceReference(FontFamilyProperty, "InterfaceFont");
         SetResourceReference(TextOptions.TextRenderingModeProperty, "InterfaceTextRendering");
         SetResourceReference(TextOptions.TextFormattingModeProperty, "InterfaceTextFormatting");
+        SetResourceReference(UseLayoutRoundingProperty, "TextModePixelSnap");
+        SetResourceReference(SnapsToDevicePixelsProperty, "TextModePixelSnap");
         SetResourceReference(BackgroundProperty, "Canvas");
         SetResourceReference(ForegroundProperty, "Ink");
         LauncherThemes.ApplyConfigurationColors(this);
-        TrackThemeTitle(this);
+        TrackWindowAppearance(this);
 
         var root = new DockPanel { Margin = new(19), LastChildFill = true };
         var heading = new TextBlock { Text = title, Style = (Style)FindResource("SectionTitle"), Margin = new(0, 0, 0, 14) };
@@ -94,9 +96,14 @@ internal sealed class LauncherDialog : Window
         (container ?? Form).Children.Add(row);
     }
 
-    internal static void TrackThemeTitle(Window window)
+    internal static void TrackWindowAppearance(Window window)
     {
-        window.SourceInitialized += (_, _) => ApplyThemeTitle(window);
+        window.SourceInitialized += (_, _) =>
+        {
+            LauncherThemes.ApplyTextModeFontSize(window);
+            ApplyThemeTitle(window);
+        };
+        window.DpiChanged += (_, e) => LauncherThemes.ApplyTextModeFontSize(window, e.NewDpi.DpiScaleY);
         window.Activated += (_, _) => ApplyThemeTitle(window);
         window.Deactivated += (_, _) => ApplyThemeTitle(window);
     }

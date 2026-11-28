@@ -45,7 +45,7 @@ public partial class MainWindow : Window
         Use("en");
         InitializeComponent();
         ConfigureWindowFit();
-        LauncherDialog.TrackThemeTitle(this);
+        LauncherDialog.TrackWindowAppearance(this);
         LanguageChoice.ItemsSource = Languages;
         ThemeChoice.ItemsSource = LauncherThemes.Options;
         ModsList.ItemsSource = mods;
@@ -631,6 +631,7 @@ public partial class MainWindow : Window
     private void ApplyTheme(string? id)
     {
         LauncherThemes.Apply(id);
+        LauncherThemes.ApplyTextModeFontSize(this);
         LauncherThemes.ApplyConfigurationColors(LibraryView);
         LauncherThemes.ApplyConfigurationColors(SettingsView);
         LauncherThemes.ApplyConfigurationColors(Footer);

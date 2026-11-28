@@ -7,6 +7,7 @@ internal static class LauncherThemes
 {
     internal const string DefaultId = "dark";
     private const string Windows311Id = "windows-3.11";
+    private const int VgaCellHeight = 16;
 
     internal sealed record Option(string Id, string Name, Look Appearance, Palette Colors);
     internal enum Look { Dark, Light, Windows311, Dos, Masters }
@@ -51,6 +52,11 @@ internal static class LauncherThemes
     [
         "CornerMark", "CornerThumb", "CornerSmall", "CornerNav", "CornerControl", "CornerSecondary", "CornerButton",
         "CornerPanel", "CornerCard", "CornerTab", "CornerLaunchPanel"
+    ];
+    private static readonly string[] TextModeFontSizes =
+    [
+        "InterfaceBodySize", "InterfaceLabelSize", "InterfaceDetailSize", "WindowHeadingSize",
+        "SectionHeadingSize", "LaunchHeadingSize", "EmptyStateHeadingSize", "ScrollArrowFontSize"
     ];
 
     private static ResourceDictionary? appliedPalette;
@@ -160,13 +166,7 @@ internal static class LauncherThemes
             resources["InterfaceTextFormatting"] = TextFormattingMode.Display;
             resources["InterfaceSemibold"] = FontWeights.Normal;
             resources["InterfaceBold"] = FontWeights.Normal;
-            resources["InterfaceBodySize"] = 16d;
-            resources["InterfaceLabelSize"] = 16d;
-            resources["InterfaceDetailSize"] = 16d;
-            resources["WindowHeadingSize"] = 16d;
-            resources["SectionHeadingSize"] = 16d;
-            resources["LaunchHeadingSize"] = 16d;
-            resources["EmptyStateHeadingSize"] = 16d;
+            resources["TextModePixelSnap"] = true;
             resources["ModCheckboxWidth"] = 32d;
             resources["ModsColumnWidth"] = new GridLength(1, GridUnitType.Star);
             resources["GameSetupColumnWidth"] = new GridLength(1.04, GridUnitType.Star);
@@ -212,6 +212,23 @@ internal static class LauncherThemes
         appliedPalette = resources;
 
         void Brush(string key, string hex) => resources[key] = ThemeBrush(hex);
+    }
+
+    internal static void ApplyTextModeFontSize(Window window, double? dpiScale = null)
+    {
+        var resources = window.Resources;
+        if (!TextMode)
+        {
+            foreach (var key in TextModeFontSizes)
+                resources.Remove(key);
+            return;
+        }
+
+        var scale = dpiScale ?? VisualTreeHelper.GetDpi(window).DpiScaleY;
+        // The VGA outlines follow a 16-pixel cell. Fractional scaling repeats the source rows unevenly.
+        var size = VgaCellHeight * Math.Max(1, Math.Floor(scale)) / scale;
+        foreach (var key in TextModeFontSizes)
+            resources[key] = size;
     }
 
     internal static void ApplyConfigurationColors(FrameworkElement surface)

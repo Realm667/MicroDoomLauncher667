@@ -5,7 +5,7 @@
         Title="{x:Static local:App.DisplayName}" Icon="Assets/LauncherMark.png" Width="936" Height="680" MinWidth="820" MinHeight="548"
         Background="{DynamicResource Canvas}" Foreground="{DynamicResource Ink}" FontFamily="{DynamicResource InterfaceFont}"
         FontSize="{DynamicResource InterfaceBodySize}" TextOptions.TextRenderingMode="{DynamicResource InterfaceTextRendering}"
-        TextOptions.TextFormattingMode="{DynamicResource InterfaceTextFormatting}"
+        TextOptions.TextFormattingMode="{DynamicResource InterfaceTextFormatting}" SnapsToDevicePixels="{DynamicResource TextModePixelSnap}"
         WindowStartupLocation="CenterScreen" UseLayoutRounding="True" PreviewKeyDown="WindowKeyDown">
     <Window.Resources>
         <DataTemplate x:Key="ModRow">

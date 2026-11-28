@@ -38,6 +38,7 @@
     <FontFamily x:Key="CommandFont">Consolas</FontFamily>
     <TextRenderingMode x:Key="InterfaceTextRendering">Auto</TextRenderingMode>
     <TextFormattingMode x:Key="InterfaceTextFormatting">Ideal</TextFormattingMode>
+    <sys:Boolean x:Key="TextModePixelSnap">False</sys:Boolean>
     <FontWeight x:Key="InterfaceSemibold">SemiBold</FontWeight>
     <FontWeight x:Key="InterfaceBold">Bold</FontWeight>
     <sys:Double x:Key="InterfaceBodySize">13</sys:Double>
@@ -47,6 +48,7 @@
     <sys:Double x:Key="SectionHeadingSize">19</sys:Double>
     <sys:Double x:Key="LaunchHeadingSize">17</sys:Double>
     <sys:Double x:Key="EmptyStateHeadingSize">15</sys:Double>
+    <sys:Double x:Key="ScrollArrowFontSize">9</sys:Double>
     <sys:Double x:Key="CheckmarkSize">16</sys:Double>
     <sys:Double x:Key="ModCheckboxWidth">26</sys:Double>
     <sys:Double x:Key="ButtonPressedOpacity">.8</sys:Double>
@@ -556,6 +558,15 @@
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding PlacementTarget.SnapsToDevicePixels, RelativeSource={RelativeSource Self}}" Value="True">
+                <Setter Property="FontFamily" Value="{Binding PlacementTarget.FontFamily, RelativeSource={RelativeSource Self}}"/>
+                <Setter Property="FontSize" Value="{Binding PlacementTarget.FontSize, RelativeSource={RelativeSource Self}}"/>
+                <Setter Property="UseLayoutRounding" Value="True"/>
+                <Setter Property="TextOptions.TextFormattingMode" Value="Display"/>
+                <Setter Property="TextOptions.TextRenderingMode" Value="Aliased"/>
+            </DataTrigger>
+        </Style.Triggers>
     </Style>
     <Style x:Key="MenuSeparator" TargetType="Separator">
         <Setter Property="Background" Value="{DynamicResource Stroke}"/>
@@ -574,7 +585,7 @@
         <Setter Property="Height" Value="{DynamicResource LauncherScrollBarSize}"/>
         <Setter Property="Visibility" Value="{DynamicResource BevelVisibility}"/>
         <Setter Property="Foreground" Value="{DynamicResource ScrollArrowInk}"/>
-        <Setter Property="FontSize" Value="9"/>
+        <Setter Property="FontSize" Value="{DynamicResource ScrollArrowFontSize}"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="RepeatButton">
