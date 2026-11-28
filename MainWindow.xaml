@@ -281,7 +281,7 @@
                                     </Grid.ColumnDefinitions>
                                     <StackPanel>
                                         <TextBlock Text="{DynamicResource Loc.Map}" Style="{StaticResource FieldLabel}"/>
-                                        <ComboBox x:Name="MapChoice" IsEditable="True" IsTextSearchEnabled="False" Tag="{DynamicResource Loc.Automatic}"
+                                        <ComboBox x:Name="MapChoice" IsEditable="True" IsTextSearchEnabled="False" Tag="{DynamicResource Loc.Automatic}" Loaded="MapChoiceLoaded"
                                                   AutomationProperties.Name="{DynamicResource Loc.Map}" ToolTip="{DynamicResource Loc.MapHint}"/>
                                     </StackPanel>
                                     <StackPanel Grid.Column="2">

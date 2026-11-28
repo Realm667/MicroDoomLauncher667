@@ -547,6 +547,12 @@ public partial class MainWindow : Window
             .Any(index => selected.Contains(mods[index]) && !selected.Contains(mods[index + 1]));
     }
 
+    private void MapChoiceLoaded(object sender, RoutedEventArgs e)
+    {
+        if (MapChoice.Template.FindName("PART_EditableTextBox", MapChoice) is TextBox editor)
+            editor.CharacterCasing = CharacterCasing.Upper;
+    }
+
     private void ScanMaps()
     {
         mapScan?.Cancel();
@@ -561,7 +567,7 @@ public partial class MainWindow : Window
                 var result = await Task.Run(() => DoomFiles.Maps(iwad, files, current.Token), current.Token);
                 if (closing || current.IsCancellationRequested)
                     return;
-                var text = MapChoice.Text;
+                var text = MapChoice.Text.ToUpperInvariant();
                 MapChoice.ItemsSource = result.Maps.Prepend("").ToArray();
                 MapChoice.Text = text;
                 numberedIwad = result.NumberedIwad;
@@ -668,7 +674,7 @@ public partial class MainWindow : Window
 
     private LaunchProfile CaptureProfile() => new()
     {
-        PortName = portName, IwadName = iwadName, Map = MapChoice.Text.Trim(), Skill = Math.Max(0, SkillChoice.SelectedIndex),
+        PortName = portName, IwadName = iwadName, Map = MapChoice.Text.Trim().ToUpperInvariant(), Skill = Math.Max(0, SkillChoice.SelectedIndex),
         Arguments = ExtraArguments.Text, Mods = mods.ToList(), Session = session
     };
 
@@ -681,7 +687,7 @@ public partial class MainWindow : Window
         mods.Clear();
         foreach (var item in profile.Mods)
             mods.Add(item);
-        MapChoice.Text = profile.Map;
+        MapChoice.Text = profile.Map?.ToUpperInvariant() ?? "";
         SkillChoice.SelectedIndex = Math.Clamp(profile.Skill, 0, 5);
         ExtraArguments.Text = profile.Arguments;
         session = profile.Session;

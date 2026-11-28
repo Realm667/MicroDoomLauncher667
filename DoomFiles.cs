@@ -142,23 +142,26 @@ internal static class DoomFiles
 
     public static MapResult Maps(string? iwad, IEnumerable<string> mods, CancellationToken cancellation)
     {
-        var known = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var comparer = StringComparer.OrdinalIgnoreCase;
+        List<string> baseMaps = string.IsNullOrEmpty(iwad) ? [] : ReadMaps(iwad, cancellation).ToList();
         bool? numbered = null;
-        if (!string.IsNullOrEmpty(iwad))
-        {
-            var baseMaps = ReadMaps(iwad, cancellation).ToList();
-            known.UnionWith(baseMaps);
-            if (baseMaps.Any(map => Regex.IsMatch(map, @"^MAP[0-9]{2}$", RegexOptions.IgnoreCase)))
-                numbered = true;
-            else if (baseMaps.Any(map => Regex.IsMatch(map, @"^E[0-9]M[0-9]$", RegexOptions.IgnoreCase)))
-                numbered = false;
-        }
+        if (baseMaps.Any(map => Regex.IsMatch(map, @"^MAP[0-9]{2}$", RegexOptions.IgnoreCase)))
+            numbered = true;
+        else if (baseMaps.Any(map => Regex.IsMatch(map, @"^E[0-9]M[0-9]$", RegexOptions.IgnoreCase)))
+            numbered = false;
+
+        var modMaps = new HashSet<string>(comparer);
         foreach (var mod in mods)
         {
             cancellation.ThrowIfCancellationRequested();
-            known.UnionWith(ReadMaps(mod, cancellation));
+            modMaps.UnionWith(ReadMaps(mod, cancellation));
         }
-        return new(known.Order(StringComparer.OrdinalIgnoreCase).ToList(), numbered);
+
+        var maps = modMaps.Order(comparer)
+            .Concat(baseMaps.Except(modMaps, comparer).Order(comparer))
+            .Select(map => map.ToUpperInvariant())
+            .ToList();
+        return new(maps, numbered);
     }
 
     private static IEnumerable<string> ReadMaps(string path, CancellationToken cancellation)
@@ -192,7 +195,7 @@ internal static class DoomFiles
             {
                 cancellation.ThrowIfCancellationRequested();
                 var relative = entry.FullName.Replace('\\', '/');
-                if (relative.StartsWith("maps/", StringComparison.OrdinalIgnoreCase) &&
+                if (relative.Length > "maps/.wad".Length && relative.StartsWith("maps/", StringComparison.OrdinalIgnoreCase) &&
                     relative.AsSpan(5).IndexOf('/') == -1 && relative.EndsWith(".wad", StringComparison.OrdinalIgnoreCase))
                     maps.Add(Path.GetFileNameWithoutExtension(relative));
             }
