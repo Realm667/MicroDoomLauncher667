@@ -10,7 +10,6 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Markup;
-using System.Windows.Media;
 using System.Windows.Threading;
 using Microsoft.Win32;
 using static QZDL4.Localization;
@@ -46,8 +45,9 @@ public partial class MainWindow : Window
         Use("en");
         InitializeComponent();
         ConfigureWindowFit();
-        SourceInitialized += (_, _) => LauncherDialog.ApplyDarkTitle(this);
+        SourceInitialized += (_, _) => LauncherDialog.ApplyThemeTitle(this);
         LanguageChoice.ItemsSource = Languages;
+        ThemeChoice.ItemsSource = LauncherThemes.Options;
         ModsList.ItemsSource = mods;
         mods.CollectionChanged += (_, _) =>
         {
@@ -619,6 +619,23 @@ public partial class MainWindow : Window
         LanguageChoice.SelectedValue = Code;
     }
 
+    private void ThemeChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (updating || ThemeChoice.SelectedValue is not string id || id == LauncherThemes.Current.Id)
+            return;
+        ApplyTheme(id);
+        if (stateReadable)
+            Run(() => StateStore.Save(CaptureSettings(persist: true)));
+    }
+
+    private void ApplyTheme(string? id)
+    {
+        LauncherThemes.Apply(id);
+        ThemeChoice.SelectedValue = LauncherThemes.Current.Id;
+        LauncherDialog.ApplyThemeTitle(this);
+        QueueWindowFit();
+    }
+
     private void PathsChanged(object sender, RoutedEventArgs e) => PathsVisible = ShowPaths.IsChecked == true;
 
     private void EditMultiplayer(object sender, RoutedEventArgs e)
@@ -682,7 +699,8 @@ public partial class MainWindow : Window
             Ports = PortsPanel.Entries.ToList(), Iwads = IwadsPanel.Entries.ToList(),
             Profile = keepMods ? profile : profile with { Mods = [] },
             Tabs = CaptureTabs(profile, keepMods), ActiveTab = LaunchTabs.SelectedIndex,
-            Language = Code, AlwaysArguments = AlwaysArguments.Text, CloseOnLaunch = CloseOnLaunch.IsChecked == true,
+            Language = Code, Theme = LauncherThemes.Current.Id,
+            AlwaysArguments = AlwaysArguments.Text, CloseOnLaunch = CloseOnLaunch.IsChecked == true,
             ShowPaths = PathsVisible, RememberMods = remember, TransparentLaunch = TransparentLaunch.IsChecked == true,
             Width = bounds.Width > 0 ? bounds.Width : Width, Height = bounds.Height > 0 ? bounds.Height : Height,
             Left = double.IsFinite(bounds.Left) ? bounds.Left : null, Top = double.IsFinite(bounds.Top) ? bounds.Top : null,
@@ -694,6 +712,7 @@ public partial class MainWindow : Window
     {
         updating = true;
         ApplyLanguage(state.Language);
+        ApplyTheme(state.Theme);
         PortsPanel.Entries.Clear();
         IwadsPanel.Entries.Clear();
         foreach (var entry in state.Ports)
@@ -802,7 +821,7 @@ public partial class MainWindow : Window
         tabs[current.ActiveTab] = tabs[current.ActiveTab] with { Profile = incoming.Profile };
         ApplySettings(incoming with
         {
-            Language = current.Language, Width = current.Width, Height = current.Height, Left = current.Left, Top = current.Top,
+            Language = current.Language, Theme = current.Theme, Width = current.Width, Height = current.Height, Left = current.Left, Top = current.Top,
             PickerDirectories = pickerDirectories, SkippedUpdateVersion = current.SkippedUpdateVersion,
             Tabs = tabs, ActiveTab = current.ActiveTab
         });
@@ -947,7 +966,7 @@ public partial class MainWindow : Window
     {
         Status.Text = text;
         Status.ToolTip = text;
-        Status.Foreground = (Brush)FindResource(error ? "Error" : "Muted");
+        Status.SetResourceReference(TextBlock.ForegroundProperty, error ? "Error" : "Muted");
     }
 
     private string[]? ChooseFiles(string title, string filter, string key, bool multiple = false, Window? owner = null)

@@ -23,11 +23,11 @@ internal sealed class LauncherDialog : Window
         ResizeMode = ResizeMode.NoResize;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         ShowInTaskbar = false;
-        FontFamily = owner.FontFamily;
         FontSize = owner.FontSize;
-        Background = (Brush)FindResource("Canvas");
-        Foreground = (Brush)FindResource("Ink");
-        SourceInitialized += (_, _) => ApplyDarkTitle(this);
+        SetResourceReference(FontFamilyProperty, "InterfaceFont");
+        SetResourceReference(BackgroundProperty, "Canvas");
+        SetResourceReference(ForegroundProperty, "Ink");
+        SourceInitialized += (_, _) => ApplyThemeTitle(this);
 
         var root = new DockPanel { Margin = new(19), LastChildFill = true };
         var heading = new TextBlock { Text = title, Style = (Style)FindResource("SectionTitle"), Margin = new(0, 0, 0, 14) };
@@ -91,13 +91,21 @@ internal sealed class LauncherDialog : Window
         (container ?? Form).Children.Add(row);
     }
 
-    internal static void ApplyDarkTitle(Window window)
+    internal static void ApplyThemeTitle(Window window)
     {
-        var enabled = 1;
         var handle = new WindowInteropHelper(window).Handle;
+        if (handle == IntPtr.Zero)
+            return;
+        var enabled = LauncherThemes.DarkCaption ? 1 : 0;
         if (DwmSetWindowAttribute(handle, 20, ref enabled, sizeof(int)) != 0)
             DwmSetWindowAttribute(handle, 19, ref enabled, sizeof(int));
+        var background = ColorRef(LauncherThemes.CaptionBackground);
+        var foreground = ColorRef(LauncherThemes.CaptionForeground);
+        DwmSetWindowAttribute(handle, 35, ref background, sizeof(int));
+        DwmSetWindowAttribute(handle, 36, ref foreground, sizeof(int));
     }
+
+    private static int ColorRef(Color color) => color.R | color.G << 8 | color.B << 16;
 
     [DllImport("dwmapi.dll")]
     private static extern int DwmSetWindowAttribute(IntPtr window, int attribute, ref int value, int size);

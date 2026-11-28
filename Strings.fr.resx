@@ -231,4 +231,5 @@
   <data name="DefaultTabName" xml:space="preserve"><value>Onglet {0}</value></data>
   <data name="TabName" xml:space="preserve"><value>Nom de l’onglet</value></data>
   <data name="SettingsBusy" xml:space="preserve"><value>Une autre instance du lanceur enregistre les paramètres. Réessayez.</value></data>
+  <data name="Theme" xml:space="preserve"><value>Thème</value></data>
 </root>

@@ -231,4 +231,5 @@
   <data name="DefaultTabName" xml:space="preserve"><value>Pestaña {0}</value></data>
   <data name="TabName" xml:space="preserve"><value>Nombre de la pestaña</value></data>
   <data name="SettingsBusy" xml:space="preserve"><value>Otra instancia del lanzador está guardando los ajustes. Vuelve a intentarlo.</value></data>
+  <data name="Theme" xml:space="preserve"><value>Tema</value></data>
 </root>

@@ -231,4 +231,5 @@
   <data name="DefaultTabName" xml:space="preserve"><value>Scheda {0}</value></data>
   <data name="TabName" xml:space="preserve"><value>Nome della scheda</value></data>
   <data name="SettingsBusy" xml:space="preserve"><value>Un’altra istanza del launcher sta salvando le impostazioni. Riprova.</value></data>
+  <data name="Theme" xml:space="preserve"><value>Tema</value></data>
 </root>

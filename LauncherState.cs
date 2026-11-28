@@ -92,6 +92,7 @@ public sealed record LauncherState
     public int ActiveTab { get; init; }
     public List<string> RecentMods { get; init; } = [];
     public string Language { get; init; } = "en";
+    public string Theme { get; init; } = LauncherThemes.DefaultId;
     public string? SkippedUpdateVersion { get; init; }
     public string AlwaysArguments { get; init; } = "";
     public bool CloseOnLaunch { get; init; }

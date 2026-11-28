@@ -231,4 +231,5 @@
   <data name="DefaultTabName" xml:space="preserve"><value>Tab {0}</value></data>
   <data name="TabName" xml:space="preserve"><value>Tab-Name</value></data>
   <data name="SettingsBusy" xml:space="preserve"><value>Eine andere Launcher-Instanz speichert gerade die Einstellungen. Bitte erneut versuchen.</value></data>
+  <data name="Theme" xml:space="preserve"><value>Theme</value></data>
 </root>

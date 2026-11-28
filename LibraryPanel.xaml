@@ -8,9 +8,14 @@
                     <ContentControl Content="{Binding}" Style="{StaticResource VersionContent}"/>
                     <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
                 </DockPanel>
-                <TextBlock Text="{Binding Path}" FontSize="11" Foreground="{StaticResource Muted}" TextTrimming="CharacterEllipsis"
+                <TextBlock x:Name="EntryPath" Text="{Binding Path}" FontSize="11" Foreground="{DynamicResource Muted}" TextTrimming="CharacterEllipsis"
                            Visibility="{Binding PathsVisible, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BooleanVisibility}}"/>
             </StackPanel>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                    <Setter TargetName="EntryPath" Property="Foreground" Value="{DynamicResource SelectionInk}"/>
+                </DataTrigger>
+            </DataTemplate.Triggers>
         </DataTemplate>
     </UserControl.Resources>
     <Border Style="{StaticResource Card}">
@@ -22,8 +27,8 @@
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
             <TextBlock Text="{Binding Header, ElementName=Panel}" Style="{StaticResource SectionTitle}" Margin="0,0,0,12"/>
-            <Border Grid.Row="1" Background="{StaticResource Input}" BorderBrush="{StaticResource Stroke}" BorderThickness="1"
-                    CornerRadius="8" Padding="3" AllowDrop="True" DragOver="OnDragOver" Drop="OnDrop">
+            <Border Grid.Row="1" Background="{DynamicResource Input}" BorderBrush="{DynamicResource Stroke}" BorderThickness="1"
+                    CornerRadius="{DynamicResource CornerButton}" Padding="3" AllowDrop="True" DragOver="OnDragOver" Drop="OnDrop">
                 <Grid>
                     <ListBox x:Name="List" ItemTemplate="{StaticResource EntryRow}" SelectionChanged="SelectionChanged" MouseDoubleClick="Edit"
                              AutomationProperties.Name="{Binding Header, ElementName=Panel}"/>
