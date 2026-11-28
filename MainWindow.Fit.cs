@@ -63,7 +63,7 @@ public partial class MainWindow
         var requiredWidth = baselineWidth;
         var requiredHeight = baselineHeight;
         if (TabHeadersScroll.IsVisible && TabHeadersScroll.ViewportWidth > 0)
-            requiredWidth = Math.Max(requiredWidth, ActualWidth - TabHeadersScroll.ViewportWidth + LaunchTabs.DesiredSize.Width);
+            requiredWidth = Math.Max(requiredWidth, ActualWidth - TabHeadersScroll.ViewportWidth + TabStripContent.DesiredSize.Width);
         var page = StartView.IsVisible ? GameSetupScroll : SettingsView;
         if (page.IsVisible && page.ViewportHeight > 0 && page.Content is FrameworkElement controls)
             requiredHeight = Math.Max(requiredHeight, ActualHeight - page.ViewportHeight + controls.DesiredSize.Height);

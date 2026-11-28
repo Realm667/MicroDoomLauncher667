@@ -23,11 +23,37 @@
             </DataTemplate.Triggers>
         </DataTemplate>
         <DataTemplate x:Key="ChoiceRow">
-            <DockPanel ToolTip="{Binding Entry.Path}">
-                <ContentControl Content="{Binding Entry}" Style="{StaticResource VersionContent}"/>
-                <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis"/>
-            </DockPanel>
+            <Grid ToolTip="{Binding Entry.Path}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                <TextBlock x:Name="ChoiceVersion" Grid.Column="1" Text="{Binding Entry.ReleaseLabel}"
+                           Foreground="{StaticResource Accent}" FontSize="11" MaxWidth="130"
+                           Margin="8,0,0,0" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
+                           ToolTip="{Binding Entry.ReleaseLabel}"/>
+            </Grid>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding Entry.ReleaseLabel}" Value="{x:Null}">
+                    <Setter TargetName="ChoiceVersion" Property="Text" Value="{DynamicResource Loc.UnknownVersion}"/>
+                    <Setter TargetName="ChoiceVersion" Property="Foreground" Value="{StaticResource Muted}"/>
+                    <Setter TargetName="ChoiceVersion" Property="ToolTip" Value="{DynamicResource Loc.UnknownVersion}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Entry}" Value="{x:Null}">
+                    <Setter TargetName="ChoiceVersion" Property="Visibility" Value="Collapsed"/>
+                </DataTrigger>
+            </DataTemplate.Triggers>
         </DataTemplate>
+        <Style x:Key="LaunchSectionTitle" TargetType="TextBlock" BasedOn="{StaticResource SectionTitle}">
+            <Setter Property="FontSize" Value="17"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style x:Key="LaunchSecondaryButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="MinHeight" Value="32"/>
+            <Setter Property="Padding" Value="10,4"/>
+        </Style>
         <DataTemplate x:Key="LaunchTabHeader">
             <Grid>
                 <Grid.ColumnDefinitions>
@@ -97,7 +123,8 @@
 
         <Border Grid.Column="1" BorderBrush="{StaticResource Stroke}" BorderThickness="0,0,0,1">
             <DockPanel Margin="18,0">
-                <Button DockPanel.Dock="Right" Content="{DynamicResource Loc.Profiles}" VerticalAlignment="Center" Click="OpenProfileMenu">
+                <Button DockPanel.Dock="Right" Content="{DynamicResource Loc.Profiles}" Style="{StaticResource LaunchSecondaryButton}"
+                        VerticalAlignment="Center" Click="OpenProfileMenu">
                     <Button.ContextMenu>
                         <ContextMenu>
                             <MenuItem Header="{DynamicResource Loc.OpenProfile}" InputGestureText="{DynamicResource Loc.OpenShortcut}" Click="OpenProfile"/>
@@ -124,23 +151,9 @@
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="1.17*"/>
-                    <ColumnDefinition Width="14"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
-                <Border x:Name="TabRule" Grid.ColumnSpan="3" Height="1" VerticalAlignment="Bottom"
-                        Background="{StaticResource Stroke}" IsHitTestVisible="False"/>
-                <DockPanel Grid.ColumnSpan="3">
-                    <Button x:Name="NewTabButton" DockPanel.Dock="Right" Width="34" Height="30" MinHeight="30" Padding="0"
-                            VerticalAlignment="Top" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
-                            Margin="6,0,0,0" Click="NewLaunchTab"
-                            ToolTip="{DynamicResource Loc.NewLaunchTab}" AutomationProperties.Name="{DynamicResource Loc.NewLaunchTab}">
-                        <Path Data="M 1,6 H 11 M 6,1 V 11" Width="12" Height="12" Stroke="{StaticResource Ink}"
-                              StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
-                    </Button>
-                    <ScrollViewer x:Name="TabHeadersScroll" Style="{StaticResource LaunchScrollViewer}" HorizontalScrollBarVisibility="Auto"
-                                  VerticalScrollBarVisibility="Disabled" Focusable="False">
+                <ScrollViewer x:Name="TabHeadersScroll" Style="{StaticResource LaunchScrollViewer}" HorizontalScrollBarVisibility="Auto"
+                              VerticalScrollBarVisibility="Disabled" Focusable="False" Panel.ZIndex="1" Margin="0,0,0,-1">
+                    <StackPanel x:Name="TabStripContent" Orientation="Horizontal">
                         <TabControl x:Name="LaunchTabs" SelectionChanged="LaunchTabChanged"
                                     AutomationProperties.Name="{DynamicResource Loc.LaunchTabs}">
                             <TabControl.ItemsPanel>
@@ -159,102 +172,124 @@
                                 </ControlTemplate>
                             </TabControl.Template>
                         </TabControl>
-                    </ScrollViewer>
-                </DockPanel>
-                <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0,8,0,0">
+                        <Button x:Name="NewTabButton" Style="{StaticResource LaunchSecondaryButton}" Width="30" Height="30"
+                                MinHeight="0" Padding="0" BorderBrush="Transparent" VerticalAlignment="Center" Margin="2,0,0,0"
+                                HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                                Click="NewLaunchTab" ToolTip="{DynamicResource Loc.NewLaunchTab}"
+                                AutomationProperties.Name="{DynamicResource Loc.NewLaunchTab}">
+                            <Path Data="M 1,6 H 11 M 6,1 V 11" Width="12" Height="12" Stroke="{StaticResource Ink}"
+                                  StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                        </Button>
+                    </StackPanel>
+                </ScrollViewer>
+                <Border x:Name="LaunchPanel" Grid.Row="1" Background="{StaticResource Surface}" BorderBrush="{StaticResource Stroke}"
+                        BorderThickness="1" CornerRadius="0,10,10,10">
                     <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="*"/>
-                            <RowDefinition Height="Auto"/>
-                        </Grid.RowDefinitions>
-                        <DockPanel Margin="0,0,0,13">
-                            <Button Content="{DynamicResource Loc.AddMenu}" DockPanel.Dock="Right" Click="OpenAddModMenu">
-                                <Button.ContextMenu>
-                                    <ContextMenu Opened="OpenRecentModsMenu">
-                                        <MenuItem Header="{DynamicResource Loc.AddFiles}" InputGestureText="{DynamicResource Loc.AddShortcut}" Click="AddModFiles"/>
-                                        <MenuItem Header="{DynamicResource Loc.AddFolder}" Click="AddModDirectory"/>
-                                        <Separator Style="{StaticResource MenuSeparator}"/>
-                                        <MenuItem x:Name="RecentModsMenu" Header="{DynamicResource Loc.RecentMods}" IsEnabled="False"/>
-                                    </ContextMenu>
-                                </Button.ContextMenu>
-                            </Button>
-                            <StackPanel>
-                                <TextBlock Text="{DynamicResource Loc.ModsFiles}" Style="{StaticResource SectionTitle}"/>
-                                <TextBlock x:Name="ModCount" Foreground="{StaticResource Muted}" FontSize="12" Margin="0,3,0,0"/>
-                            </StackPanel>
-                        </DockPanel>
-                        <Border Grid.Row="1" x:Name="ModDropArea" Background="{StaticResource Input}" BorderBrush="{StaticResource Stroke}"
-                                BorderThickness="1" CornerRadius="8" Padding="3" AllowDrop="True" DragOver="FilesDragOver" Drop="ModsDropped">
-                            <Grid>
-                                <ListBox x:Name="ModsList" ItemTemplate="{StaticResource ModRow}" SelectionMode="Extended"
-                                         SelectionChanged="ModSelectionChanged" MouseDoubleClick="ModsDoubleClick"
-                                         AutomationProperties.Name="{DynamicResource Loc.LoadOrder}"/>
-                                <StackPanel x:Name="ModEmpty" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" Margin="12">
-                                    <Border Width="44" Height="44" CornerRadius="10" Background="{StaticResource Surface}" BorderBrush="{StaticResource Stroke}" BorderThickness="1">
-                                        <TextBlock Text="&#xE8B7;" FontFamily="Segoe MDL2 Assets" Foreground="{StaticResource Accent}" FontSize="20"
-                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                    </Border>
-                                    <TextBlock Text="{DynamicResource Loc.DropMods}" FontSize="15" FontWeight="SemiBold" TextAlignment="Center" Margin="0,11,0,3"/>
-                                    <TextBlock Text="{DynamicResource Loc.SupportedMods}" Style="{StaticResource MutedText}" TextAlignment="Center" FontSize="12"/>
-                                </StackPanel>
-                            </Grid>
-                        </Border>
-                        <DockPanel Grid.Row="2" Margin="0,12,0,0">
-                            <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
-                                <Button x:Name="ModUp" Content="↑" Width="35" Padding="0" Click="MoveModsUp" ToolTip="{DynamicResource Loc.MoveModsUp}" AutomationProperties.Name="{DynamicResource Loc.MoveUp}"/>
-                                <Button x:Name="ModDown" Content="↓" Width="35" Padding="0" Click="MoveModsDown" Margin="5,0,0,0" ToolTip="{DynamicResource Loc.MoveModsDown}" AutomationProperties.Name="{DynamicResource Loc.MoveDown}"/>
-                            </StackPanel>
-                            <Button x:Name="RemoveModsButton" Content="{DynamicResource Loc.Remove}" Click="RemoveMods" HorizontalAlignment="Left" ToolTip="{DynamicResource Loc.RemoveSelected}"/>
-                        </DockPanel>
-                    </Grid>
-                </Border>
-
-                <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource Card}" Margin="0,8,0,0">
-                    <ScrollViewer x:Name="GameSetupScroll" Style="{StaticResource LaunchScrollViewer}" VerticalScrollBarVisibility="Auto"
-                                  HorizontalScrollBarVisibility="Disabled">
-                        <StackPanel>
-                            <DockPanel Margin="0,0,0,15">
-                                <Button Content="{DynamicResource Loc.Manage}" DockPanel.Dock="Right" Click="OpenLibrary" MinHeight="30"/>
-                                <TextBlock Text="{DynamicResource Loc.GameSetup}" Style="{StaticResource SectionTitle}" VerticalAlignment="Center"/>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1.16*"/>
+                            <ColumnDefinition Width="1"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid Margin="16">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <DockPanel Margin="0,0,0,12">
+                                <Button Content="{DynamicResource Loc.AddMenu}" Style="{StaticResource LaunchSecondaryButton}"
+                                        DockPanel.Dock="Right" Click="OpenAddModMenu" Margin="8,0,0,0">
+                                    <Button.ContextMenu>
+                                        <ContextMenu Opened="OpenRecentModsMenu">
+                                            <MenuItem Header="{DynamicResource Loc.AddFiles}" InputGestureText="{DynamicResource Loc.AddShortcut}" Click="AddModFiles"/>
+                                            <MenuItem Header="{DynamicResource Loc.AddFolder}" Click="AddModDirectory"/>
+                                            <Separator Style="{StaticResource MenuSeparator}"/>
+                                            <MenuItem x:Name="RecentModsMenu" Header="{DynamicResource Loc.RecentMods}" IsEnabled="False"/>
+                                        </ContextMenu>
+                                    </Button.ContextMenu>
+                                </Button>
+                                <TextBlock x:Name="ModsHeading" Text="{DynamicResource Loc.ModsFiles}" Style="{StaticResource LaunchSectionTitle}"
+                                           TextTrimming="CharacterEllipsis"/>
                             </DockPanel>
-                            <TextBlock Text="{DynamicResource Loc.SourcePort}" Style="{StaticResource FieldLabel}"/>
-                            <ComboBox x:Name="PortChoice" ItemTemplate="{StaticResource ChoiceRow}" SelectionChanged="PortChanged"
-                                      AutomationProperties.Name="{DynamicResource Loc.SourcePort}" Margin="0,0,0,11"/>
-                            <TextBlock Text="{DynamicResource Loc.BaseGame}" Style="{StaticResource FieldLabel}"/>
-                            <ComboBox x:Name="IwadChoice" ItemTemplate="{StaticResource ChoiceRow}" SelectionChanged="IwadChanged"
-                                      AutomationProperties.Name="{DynamicResource Loc.BaseGame}" Margin="0,0,0,11"/>
-                            <Grid Margin="0,0,0,11">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="1.05*"/>
-                                    <ColumnDefinition Width="9"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <StackPanel>
-                                    <TextBlock Text="{DynamicResource Loc.Map}" Style="{StaticResource FieldLabel}"/>
-                                    <ComboBox x:Name="MapChoice" IsEditable="True" IsTextSearchEnabled="False" Tag="{DynamicResource Loc.Automatic}"
-                                              AutomationProperties.Name="{DynamicResource Loc.Map}" ToolTip="{DynamicResource Loc.MapHint}"/>
+                            <TextBlock x:Name="ModCount" Grid.Row="1" Style="{StaticResource FieldLabel}"/>
+                            <Border Grid.Row="2" x:Name="ModDropArea" Background="{StaticResource Input}" BorderBrush="{StaticResource Stroke}"
+                                    BorderThickness="1" CornerRadius="8" Padding="3" AllowDrop="True" DragOver="FilesDragOver" Drop="ModsDropped">
+                                <Grid>
+                                    <ListBox x:Name="ModsList" ItemTemplate="{StaticResource ModRow}" SelectionMode="Extended"
+                                             SelectionChanged="ModSelectionChanged" MouseDoubleClick="ModsDoubleClick"
+                                             AutomationProperties.Name="{DynamicResource Loc.LoadOrder}"/>
+                                    <StackPanel x:Name="ModEmpty" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" Margin="12">
+                                        <Border Width="44" Height="44" CornerRadius="10" Background="{StaticResource Surface}" BorderBrush="{StaticResource Stroke}" BorderThickness="1">
+                                            <TextBlock Text="&#xE8B7;" FontFamily="Segoe MDL2 Assets" Foreground="{StaticResource Accent}" FontSize="20"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                        <TextBlock Text="{DynamicResource Loc.DropMods}" FontSize="15" FontWeight="SemiBold" TextAlignment="Center" Margin="0,11,0,3"/>
+                                        <TextBlock Text="{DynamicResource Loc.SupportedMods}" Style="{StaticResource MutedText}" TextAlignment="Center" FontSize="12"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                            <DockPanel Grid.Row="3" Margin="0,12,0,0">
+                                <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                                    <Button x:Name="ModUp" Content="↑" Width="32" Padding="0" Style="{StaticResource LaunchSecondaryButton}"
+                                            Click="MoveModsUp" ToolTip="{DynamicResource Loc.MoveModsUp}" AutomationProperties.Name="{DynamicResource Loc.MoveUp}"/>
+                                    <Button x:Name="ModDown" Content="↓" Width="32" Padding="0" Style="{StaticResource LaunchSecondaryButton}"
+                                            Click="MoveModsDown" Margin="4,0,0,0" ToolTip="{DynamicResource Loc.MoveModsDown}" AutomationProperties.Name="{DynamicResource Loc.MoveDown}"/>
                                 </StackPanel>
-                                <StackPanel Grid.Column="2">
-                                    <TextBlock Text="{DynamicResource Loc.Skill}" Style="{StaticResource FieldLabel}"/>
-                                    <ComboBox x:Name="SkillChoice" AutomationProperties.Name="{DynamicResource Loc.Skill}">
-                                        <ComboBoxItem Content="{DynamicResource Loc.Default}"/>
-                                        <ComboBoxItem Content="{DynamicResource Loc.Skill1}"/>
-                                        <ComboBoxItem Content="{DynamicResource Loc.Skill2}"/>
-                                        <ComboBoxItem Content="{DynamicResource Loc.Skill3}"/>
-                                        <ComboBoxItem Content="{DynamicResource Loc.Skill4}"/>
-                                        <ComboBoxItem Content="{DynamicResource Loc.Skill5}"/>
-                                    </ComboBox>
-                                </StackPanel>
-                            </Grid>
-                            <TextBlock Text="{DynamicResource Loc.ExtraArguments}" Style="{StaticResource FieldLabel}"/>
-                            <TextBox x:Name="ExtraArguments" FontFamily="Consolas" AutomationProperties.Name="{DynamicResource Loc.ExtraArguments}"
-                                     ToolTip="{DynamicResource Loc.ArgumentsHint}"/>
-                            <Border BorderBrush="{StaticResource Stroke}" BorderThickness="0,1,0,0" Margin="0,14,0,11"/>
-                            <Button x:Name="MultiplayerButton" Click="EditMultiplayer"
-                                    HorizontalContentAlignment="Left" AutomationProperties.Name="{DynamicResource Loc.EditMultiplayer}"/>
-                        </StackPanel>
-                    </ScrollViewer>
+                                <Button x:Name="RemoveModsButton" Content="{DynamicResource Loc.Remove}" Style="{StaticResource LaunchSecondaryButton}"
+                                        Click="RemoveMods" HorizontalAlignment="Left" ToolTip="{DynamicResource Loc.RemoveSelected}"/>
+                            </DockPanel>
+                        </Grid>
+                        <Border Grid.Column="1" Background="{StaticResource Stroke}" Margin="0,16" IsHitTestVisible="False"/>
+                        <ScrollViewer x:Name="GameSetupScroll" Grid.Column="2" Margin="16" Style="{StaticResource LaunchScrollViewer}"
+                                      VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,12">
+                                    <Button Content="{DynamicResource Loc.Manage}" Style="{StaticResource LaunchSecondaryButton}"
+                                            DockPanel.Dock="Right" Click="OpenLibrary" Margin="8,0,0,0"/>
+                                    <TextBlock x:Name="SetupHeading" Text="{DynamicResource Loc.GameSetup}" Style="{StaticResource LaunchSectionTitle}"
+                                               TextTrimming="CharacterEllipsis"/>
+                                </DockPanel>
+                                <TextBlock Text="{DynamicResource Loc.SourcePort}" Style="{StaticResource FieldLabel}"/>
+                                <ComboBox x:Name="PortChoice" ItemTemplate="{StaticResource ChoiceRow}" SelectionChanged="PortChanged"
+                                          ToolTip="{Binding SelectedItem.Entry.ReleaseLabel, RelativeSource={RelativeSource Self}}"
+                                          AutomationProperties.Name="{DynamicResource Loc.SourcePort}" Margin="0,0,0,11"/>
+                                <TextBlock Text="{DynamicResource Loc.BaseGame}" Style="{StaticResource FieldLabel}"/>
+                                <ComboBox x:Name="IwadChoice" ItemTemplate="{StaticResource ChoiceRow}" SelectionChanged="IwadChanged"
+                                          ToolTip="{Binding SelectedItem.Entry.ReleaseLabel, RelativeSource={RelativeSource Self}}"
+                                          AutomationProperties.Name="{DynamicResource Loc.BaseGame}" Margin="0,0,0,11"/>
+                                <Grid Margin="0,0,0,11">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="8"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="{DynamicResource Loc.Map}" Style="{StaticResource FieldLabel}"/>
+                                        <ComboBox x:Name="MapChoice" IsEditable="True" IsTextSearchEnabled="False" Tag="{DynamicResource Loc.Automatic}"
+                                                  AutomationProperties.Name="{DynamicResource Loc.Map}" ToolTip="{DynamicResource Loc.MapHint}"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="{DynamicResource Loc.Skill}" Style="{StaticResource FieldLabel}"/>
+                                        <ComboBox x:Name="SkillChoice" AutomationProperties.Name="{DynamicResource Loc.Skill}">
+                                            <ComboBoxItem Content="{DynamicResource Loc.Default}"/>
+                                            <ComboBoxItem Content="{DynamicResource Loc.Skill1}"/>
+                                            <ComboBoxItem Content="{DynamicResource Loc.Skill2}"/>
+                                            <ComboBoxItem Content="{DynamicResource Loc.Skill3}"/>
+                                            <ComboBoxItem Content="{DynamicResource Loc.Skill4}"/>
+                                            <ComboBoxItem Content="{DynamicResource Loc.Skill5}"/>
+                                        </ComboBox>
+                                    </StackPanel>
+                                </Grid>
+                                <TextBlock Text="{DynamicResource Loc.ExtraArguments}" Style="{StaticResource FieldLabel}"/>
+                                <TextBox x:Name="ExtraArguments" FontFamily="Consolas" AutomationProperties.Name="{DynamicResource Loc.ExtraArguments}"
+                                         ToolTip="{DynamicResource Loc.ArgumentsHint}"/>
+                                <Border BorderBrush="{StaticResource Stroke}" BorderThickness="0,1,0,0" Margin="0,12,0,10"/>
+                                <Button x:Name="MultiplayerButton" Click="EditMultiplayer" Style="{StaticResource LaunchSecondaryButton}"
+                                        HorizontalContentAlignment="Left" AutomationProperties.Name="{DynamicResource Loc.EditMultiplayer}"/>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Grid>
                 </Border>
             </Grid>
 

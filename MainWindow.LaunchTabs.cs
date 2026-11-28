@@ -83,8 +83,11 @@ public partial class MainWindow
         SetReadyStatus();
         _ = Dispatcher.InvokeAsync(() =>
         {
-            if (LaunchTabs.SelectedItem == tab)
-                tab.BringIntoView();
+            if (LaunchTabs.SelectedItem != tab)
+                return;
+            tab.BringIntoView();
+            if (LaunchTabs.SelectedIndex == LaunchTabs.Items.Count - 1)
+                NewTabButton.BringIntoView();
         }, DispatcherPriority.Loaded);
     }
 
