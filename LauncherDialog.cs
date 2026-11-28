@@ -42,6 +42,7 @@ internal sealed class LauncherDialog : Window
         DockPanel.SetDock(actions, Dock.Bottom);
         root.Children.Add(actions);
         var close = new Button { Content = T(cancel ?? (accept is null ? "Close" : "Cancel")), IsCancel = true, IsDefault = !acceptByDefault || accept is null, MinWidth = 87 };
+        var defaultButton = close;
         actions.Children.Add(close);
         if (accept is not null)
         {
@@ -51,7 +52,11 @@ internal sealed class LauncherDialog : Window
                     DialogResult = true;
             });
             okay.IsDefault = acceptByDefault;
+            if (acceptByDefault)
+                defaultButton = okay;
         }
+        if (LauncherThemes.UsesFluentControls)
+            defaultButton.SetResourceReference(StyleProperty, "Primary");
         root.Children.Add(new ScrollViewer { Content = Form, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
         Content = root;
     }

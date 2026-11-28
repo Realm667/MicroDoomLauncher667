@@ -56,7 +56,8 @@ internal static class LauncherThemes
     private static readonly string[] TextModeFontSizes =
     [
         "InterfaceBodySize", "InterfaceLabelSize", "InterfaceDetailSize", "WindowHeadingSize",
-        "SectionHeadingSize", "LaunchHeadingSize", "EmptyStateHeadingSize", "ScrollArrowFontSize"
+        "SectionHeadingSize", "LaunchHeadingSize", "EmptyStateHeadingSize", "ScrollArrowFontSize",
+        "MetaTextSize", "EntryTitleSize"
     ];
 
     private static ResourceDictionary? appliedPalette;
@@ -65,6 +66,7 @@ internal static class LauncherThemes
     internal static Option Current { get; private set; } = Presets[0];
     internal static bool DarkCaption => Current.Appearance != Look.Light;
     internal static bool SquareCaption => Current.Appearance == Look.Windows311 || TextMode;
+    internal static bool UsesFluentControls => !SquareCaption;
     internal static double MinimumWindowWidth => TextMode ? 876 : 0;
     private static bool TextMode => Current.Appearance is Look.Dos or Look.Masters;
     internal static Color CaptionBackground(bool active) => ReadColor(Current.Appearance == Look.Windows311
@@ -94,6 +96,10 @@ internal static class LauncherThemes
         Brush("LibraryListBackground", palette.Input);
         Brush("LibraryListInk", palette.Ink);
         Brush("ButtonInk", palette.Ink);
+        Brush("ButtonBackground", palette.Surface);
+        Brush("ButtonBorder", palette.Stroke);
+        Brush("PrimaryButtonInk", palette.AccentInk);
+        Brush("PrimaryButtonBorder", palette.Accent);
         Brush("Stroke", palette.Stroke);
         Brush("Hover", palette.Hover);
         Brush("Selected", palette.Selected);
@@ -107,6 +113,12 @@ internal static class LauncherThemes
         Brush("AccentText", palette.AccentText ?? palette.Accent);
         Brush("SelectionInk", palette.SelectionInk ?? palette.Ink);
         Brush("NavSelectionInk", palette.SelectionInk ?? palette.AccentText ?? palette.Accent);
+        resources["NavigationIndicator"] = resources["NavSelectionInk"];
+        Brush("NavigationHover", palette.Hover);
+        Brush("NavigationPressed", palette.Hover);
+        Brush("NavigationSelected", palette.Selected);
+        resources["NavigationSelectedHover"] = resources["NavigationSelected"];
+        resources["NavigationSelectedPressed"] = resources["NavigationSelected"];
         Brush("TabMarker", palette.AccentText ?? palette.Accent);
         Brush("CheckedBox", palette.Accent);
         Brush("Checkmark", palette.AccentInk);
@@ -118,17 +130,43 @@ internal static class LauncherThemes
         Brush("ScrollArrowBackground", palette.Surface);
         Brush("ScrollArrowInk", palette.Ink);
 
+        resources["StandardButtonTemplate"] = application.FindResource(
+            UsesFluentControls ? "FluentButtonTemplate" : "RetroStandardButtonTemplate");
+        resources["PrimaryButtonTemplate"] = application.FindResource(
+            UsesFluentControls ? "FluentButtonTemplate" : "RetroPrimaryButtonTemplate");
+        if (UsesFluentControls)
+        {
+            resources["HeadlineFont"] = new FontFamily(new Uri("pack://application:,,,/MicroDoomLauncher667;component/"),
+                "./Assets/Fonts/#Titillium Web");
+            ApplyFluentButtonColors(resources, palette, Current.Appearance == Look.Light);
+            resources["ButtonFocusStyle"] = application.FindResource("FluentButtonFocus");
+        }
         if (SquareCaption)
         {
             foreach (var key in RoundedCorners)
                 resources[key] = new CornerRadius(0);
             resources["DropdownAnimation"] = System.Windows.Controls.Primitives.PopupAnimation.None;
+            resources["InterfaceBodySize"] = 13d;
+            resources["InterfaceLabelSize"] = 12d;
+            resources["MenuFontSize"] = 12d;
+            resources["IconFont"] = new FontFamily("Segoe MDL2 Assets");
+            resources["ButtonMinHeight"] = 33d;
+            resources["FooterButtonHeight"] = 33d;
+            resources["ButtonPadding"] = new Thickness(11, 5, 11, 5);
+            resources["LaunchSecondaryPadding"] = new Thickness(10, 4, 10, 4);
+            resources["LaunchPrimaryPadding"] = new Thickness(18, 6, 18, 6);
+            resources["LaunchCommandPadding"] = new Thickness(12, 6, 12, 6);
+            resources["ListRowPadding"] = new Thickness(9, 7, 9, 7);
             Brush("CheckedBox", palette.Input);
             Brush("Checkmark", palette.Ink);
         }
         if (Current.Appearance == Look.Windows311)
         {
             resources["InterfaceFont"] = new FontFamily("Microsoft Sans Serif");
+            resources["HeadlineFont"] = resources["InterfaceFont"];
+            resources["FieldLabelWeight"] = FontWeights.SemiBold;
+            resources["ButtonWeight"] = FontWeights.SemiBold;
+            resources["PrimaryButtonWeight"] = FontWeights.Bold;
             resources["InterfaceTextRendering"] = TextRenderingMode.Aliased;
             resources["InterfaceTextFormatting"] = TextFormattingMode.Display;
             resources["WindowHeadingSize"] = 19d;
@@ -161,6 +199,7 @@ internal static class LauncherThemes
             var font = new FontFamily(new Uri("pack://application:,,,/MicroDoomLauncher667;component/"),
                 "./Assets/Fonts/#PxPlus IBM VGA 9x16, Lucida Console");
             resources["InterfaceFont"] = font;
+            resources["HeadlineFont"] = font;
             resources["CommandFont"] = font;
             resources["InterfaceTextRendering"] = TextRenderingMode.Aliased;
             resources["InterfaceTextFormatting"] = TextFormattingMode.Display;
@@ -214,6 +253,75 @@ internal static class LauncherThemes
         void Brush(string key, string hex) => resources[key] = ThemeBrush(hex);
     }
 
+    private static void ApplyFluentButtonColors(ResourceDictionary resources, Palette palette, bool light)
+    {
+        var accent = ReadColor(palette.Accent);
+        var text = ReadColor(palette.Ink);
+        var hover = Darken(accent, .84);
+        var pressed = Darken(accent, .70);
+        var subtleHover = ThemeBrush(light ? "09000000" : "0FFFFFFF");
+        var subtlePressed = ThemeBrush(light ? "06000000" : "0AFFFFFF");
+        resources["ButtonBackground"] = ThemeBrush(light ? "B3FFFFFF" : "0FFFFFFF");
+        resources["LaunchSecondaryBackground"] = resources["ButtonBackground"];
+        resources["ButtonHover"] = ThemeBrush(light ? "80F9F9F9" : "15FFFFFF");
+        resources["ButtonPressed"] = ThemeBrush(light ? "4DF9F9F9" : "08FFFFFF");
+        resources["ButtonDisabled"] = ThemeBrush(light ? "4DF9F9F9" : "0BFFFFFF");
+        resources["ButtonDisabledInk"] = ThemeBrush(light ? "5C000000" : "5DFFFFFF");
+        var stroke = light ? "0F000000" : "12FFFFFF";
+        resources["ButtonFlatBorder"] = ThemeBrush(stroke);
+        resources["ButtonBorder"] = ElevationBorder(light ? "29000000" : "18FFFFFF", stroke, light);
+        resources["SubtleButtonHover"] = subtleHover;
+        resources["SubtleButtonPressed"] = subtlePressed;
+        resources["PrimaryButtonInk"] = ThemeBrush(ContrastForeground(accent, text));
+        resources["PrimaryButtonHover"] = ThemeBrush(hover);
+        resources["PrimaryButtonHoverInk"] = ThemeBrush(ContrastForeground(hover, text));
+        resources["PrimaryButtonPressed"] = ThemeBrush(pressed);
+        resources["PrimaryButtonPressedInk"] = ThemeBrush(ContrastForeground(pressed, text));
+        resources["PrimaryButtonDisabled"] = ThemeBrush(light ? "37000000" : "28FFFFFF");
+        resources["PrimaryButtonDisabledInk"] = ThemeBrush(WithAlpha(ContrastForeground(accent, text), 160));
+        resources["PrimaryButtonBorder"] = ElevationBorder(light ? "66000000" : "23000000", "14FFFFFF", true);
+        resources["ButtonFocusOuter"] = ThemeBrush(ContrastForeground(ReadColor(palette.Canvas), accent));
+        resources["ButtonFocusInner"] = ThemeBrush(palette.Canvas);
+        resources["NavSelectionInk"] = ThemeBrush(text);
+        resources["NavigationIndicator"] = ThemeBrush(accent);
+        resources["NavigationHover"] = subtleHover;
+        resources["NavigationPressed"] = subtlePressed;
+        resources["NavigationSelected"] = ThemeBrush(WithAlpha(accent, 46));
+        resources["NavigationSelectedHover"] = ThemeBrush(WithAlpha(accent, 64));
+        resources["NavigationSelectedPressed"] = ThemeBrush(WithAlpha(accent, 82));
+    }
+
+    private static LinearGradientBrush ElevationBorder(string edge, string stroke, bool bottom)
+    {
+        var brush = new LinearGradientBrush
+        {
+            StartPoint = new Point(0, 0), EndPoint = new Point(0, 3), MappingMode = BrushMappingMode.Absolute
+        };
+        if (bottom)
+            brush.RelativeTransform = new ScaleTransform(1, -1, .5, .5);
+        brush.GradientStops.Add(new GradientStop(ReadColor(edge), .33));
+        brush.GradientStops.Add(new GradientStop(ReadColor(stroke), 1));
+        brush.Freeze();
+        return brush;
+    }
+
+    private static Color Darken(Color color, double factor) => Color.FromRgb(
+        (byte)Math.Round(color.R * factor), (byte)Math.Round(color.G * factor), (byte)Math.Round(color.B * factor));
+
+    private static Color WithAlpha(Color color, byte alpha) => Color.FromArgb(alpha, color.R, color.G, color.B);
+
+    private static Color ContrastForeground(Color background, Color preferred)
+    {
+        var backgroundLuminance = Luminance(background);
+        var textLuminance = Luminance(preferred);
+        var contrast = (Math.Max(backgroundLuminance, textLuminance) + .05) / (Math.Min(backgroundLuminance, textLuminance) + .05);
+        if (contrast >= 4.5)
+            return preferred;
+        return (backgroundLuminance + .05) / .05 >= 1.05 / (backgroundLuminance + .05) ? Colors.Black : Colors.White;
+    }
+
+    private static double Luminance(Color color) => .2126 * color.ScR + .7152 * color.ScG + .0722 * color.ScB;
+
     internal static void ApplyTextModeFontSize(Window window, double? dpiScale = null)
     {
         var resources = window.Resources;
@@ -265,6 +373,8 @@ internal static class LauncherThemes
             ["InputInk"] = gray,
             ["Muted"] = ThemeBrush("242424"),
             ["ButtonInk"] = red,
+            ["ButtonBackground"] = gray,
+            ["ButtonBorder"] = black,
             ["Error"] = red,
             ["Stroke"] = black,
             ["Hover"] = ThemeBrush("D5D5D5"),
@@ -276,9 +386,11 @@ internal static class LauncherThemes
         };
     }
 
-    private static SolidColorBrush ThemeBrush(string hex)
+    private static SolidColorBrush ThemeBrush(string hex) => ThemeBrush(ReadColor(hex));
+
+    private static SolidColorBrush ThemeBrush(Color color)
     {
-        var brush = new SolidColorBrush(ReadColor(hex));
+        var brush = new SolidColorBrush(color);
         brush.Freeze();
         return brush;
     }

@@ -6,7 +6,7 @@
             <StackPanel ToolTip="{Binding Path}">
                 <DockPanel>
                     <ContentControl Content="{Binding}" Style="{StaticResource VersionContent}"/>
-                    <TextBlock Text="{Binding Name}" FontWeight="{DynamicResource InterfaceSemibold}" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding Name}" Style="{StaticResource EntryTitle}"/>
                 </DockPanel>
                 <TextBlock x:Name="EntryPath" Text="{Binding Path}" FontSize="{DynamicResource InterfaceDetailSize}"
                            Foreground="{DynamicResource Muted}" TextTrimming="CharacterEllipsis"

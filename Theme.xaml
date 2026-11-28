@@ -1,6 +1,9 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="FluentButtons.xaml"/>
+    </ResourceDictionary.MergedDictionaries>
     <SolidColorBrush x:Key="Canvas" Color="#111114"/>
     <SolidColorBrush x:Key="SideRail" Color="#0E0E11"/>
     <SolidColorBrush x:Key="Surface" Color="#1B1B1F"/>
@@ -34,20 +37,29 @@
     <SolidColorBrush x:Key="BevelShadow" Color="#404040"/>
     <SolidColorBrush x:Key="MenuBackground" Color="#1B1B1F"/>
     <SolidColorBrush x:Key="DropdownBackground" Color="#1B1B1F"/>
-    <FontFamily x:Key="InterfaceFont">Segoe UI</FontFamily>
+    <FontFamily x:Key="InterfaceFont">Segoe UI Variable Text, Segoe UI</FontFamily>
+    <FontFamily x:Key="IconFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
     <FontFamily x:Key="CommandFont">Consolas</FontFamily>
     <TextRenderingMode x:Key="InterfaceTextRendering">Auto</TextRenderingMode>
     <TextFormattingMode x:Key="InterfaceTextFormatting">Ideal</TextFormattingMode>
     <sys:Boolean x:Key="TextModePixelSnap">False</sys:Boolean>
     <FontWeight x:Key="InterfaceSemibold">SemiBold</FontWeight>
     <FontWeight x:Key="InterfaceBold">Bold</FontWeight>
-    <sys:Double x:Key="InterfaceBodySize">13</sys:Double>
-    <sys:Double x:Key="InterfaceLabelSize">12</sys:Double>
+    <FontWeight x:Key="FieldLabelWeight">Normal</FontWeight>
+    <FontWeight x:Key="ButtonWeight">Normal</FontWeight>
+    <FontWeight x:Key="PrimaryButtonWeight">Normal</FontWeight>
+    <sys:Double x:Key="InterfaceBodySize">14</sys:Double>
+    <sys:Double x:Key="InterfaceLabelSize">13</sys:Double>
     <sys:Double x:Key="InterfaceDetailSize">11</sys:Double>
+    <sys:Double x:Key="MetaTextSize">13</sys:Double>
+    <sys:Double x:Key="EntryTitleSize">13</sys:Double>
+    <sys:Double x:Key="MenuFontSize">14</sys:Double>
     <sys:Double x:Key="WindowHeadingSize">24</sys:Double>
-    <sys:Double x:Key="SectionHeadingSize">19</sys:Double>
-    <sys:Double x:Key="LaunchHeadingSize">17</sys:Double>
-    <sys:Double x:Key="EmptyStateHeadingSize">15</sys:Double>
+    <sys:Double x:Key="SectionHeadingSize">24</sys:Double>
+    <sys:Double x:Key="LaunchHeadingSize">18</sys:Double>
+    <sys:Double x:Key="EmptyStateHeadingSize">18</sys:Double>
+    <sys:Double x:Key="ButtonMinHeight">32</sys:Double>
+    <sys:Double x:Key="FooterButtonHeight">44</sys:Double>
     <sys:Double x:Key="ScrollArrowFontSize">9</sys:Double>
     <sys:Double x:Key="CheckmarkSize">16</sys:Double>
     <sys:Double x:Key="ModCheckboxWidth">26</sys:Double>
@@ -83,10 +95,14 @@
     <Visibility x:Key="ModernDropVisibility">Visible</Visibility>
     <Visibility x:Key="ThemeIconsVisibility">Visible</Visibility>
     <Thickness x:Key="ArgumentPadding">9,4</Thickness>
-    <Thickness x:Key="LaunchSecondaryPadding">10,4</Thickness>
+    <Thickness x:Key="ButtonPadding">11,5,11,6</Thickness>
+    <Thickness x:Key="LaunchSecondaryPadding">11,5,11,6</Thickness>
+    <Thickness x:Key="LaunchPrimaryPadding">11,5,11,6</Thickness>
+    <Thickness x:Key="LaunchCommandPadding">11,5,11,6</Thickness>
     <Thickness x:Key="MenuPadding">4</Thickness>
     <Thickness x:Key="MenuItemPadding">11,6</Thickness>
     <Thickness x:Key="MenuSeparatorMargin">8,4</Thickness>
+    <Thickness x:Key="ListRowPadding">9,6</Thickness>
     <Thickness x:Key="RaisedLightSides">1,1,0,0</Thickness>
     <Thickness x:Key="RaisedShadeSides">0,0,1,1</Thickness>
     <PopupAnimation x:Key="DropdownAnimation">Fade</PopupAnimation>
@@ -172,7 +188,7 @@
         </Style.Triggers>
     </Style>
     <Style x:Key="NavIcon" TargetType="TextBlock">
-        <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+        <Setter Property="FontFamily" Value="{DynamicResource IconFont}"/>
         <Setter Property="FontSize" Value="14"/>
         <Setter Property="Width" Value="24"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
@@ -181,9 +197,17 @@
 
     <Style x:Key="MutedText" TargetType="TextBlock">
         <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+        <Setter Property="FontSize" Value="{DynamicResource MetaTextSize}"/>
         <Setter Property="TextWrapping" Value="Wrap"/>
     </Style>
+    <Style x:Key="EntryTitle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{DynamicResource HeadlineFont}"/>
+        <Setter Property="FontSize" Value="{DynamicResource EntryTitleSize}"/>
+        <Setter Property="FontWeight" Value="{DynamicResource InterfaceSemibold}"/>
+        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+    </Style>
     <Style x:Key="SectionTitle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{DynamicResource HeadlineFont}"/>
         <Setter Property="FontSize" Value="{DynamicResource SectionHeadingSize}"/>
         <Setter Property="FontWeight" Value="{DynamicResource InterfaceSemibold}"/>
         <Setter Property="Foreground" Value="{DynamicResource HeadingInk}"/>
@@ -193,7 +217,7 @@
         <Setter Property="Margin" Value="0,0,0,6"/>
         <Setter Property="FontSize" Value="{DynamicResource InterfaceLabelSize}"/>
         <Setter Property="TextWrapping" Value="Wrap"/>
-        <Setter Property="FontWeight" Value="{DynamicResource InterfaceSemibold}"/>
+        <Setter Property="FontWeight" Value="{DynamicResource FieldLabelWeight}"/>
     </Style>
     <Style x:Key="Card" TargetType="Border">
         <Setter Property="Background" Value="{DynamicResource CardBackground}"/>
@@ -203,87 +227,89 @@
         <Setter Property="Padding" Value="16"/>
         <Setter Property="SnapsToDevicePixels" Value="True"/>
     </Style>
+    <ControlTemplate x:Key="RetroStandardButtonTemplate" TargetType="Button">
+        <Border x:Name="Chrome" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{DynamicResource CornerSecondary}">
+            <Grid>
+                <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" Margin="{TemplateBinding Padding}"
+                                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}" RecognizesAccessKey="True"/>
+                <Control Style="{StaticResource ControlBevel}" Tag="{Binding IsPressed, RelativeSource={RelativeSource TemplatedParent}}"/>
+                <Rectangle x:Name="FocusOutline" Style="{StaticResource ClassicFocusOutline}"/>
+                <Border x:Name="DefaultOutline" Style="{StaticResource ClassicDefaultOutline}"/>
+            </Grid>
+        </Border>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource Hover}"/>
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="Chrome" Property="Opacity" Value="{DynamicResource ButtonPressedOpacity}"/>
+            </Trigger>
+            <Trigger Property="IsDefaulted" Value="True">
+                <Setter TargetName="DefaultOutline" Property="Visibility" Value="{DynamicResource ClassicFocusVisibility}"/>
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource AccentBlue}"/>
+                <Setter TargetName="FocusOutline" Property="Visibility" Value="{DynamicResource ClassicFocusVisibility}"/>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="Chrome" Property="Opacity" Value=".42"/>
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
     <Style TargetType="Button">
+        <Setter Property="FontFamily" Value="{DynamicResource InterfaceFont}"/>
+        <Setter Property="FontSize" Value="{DynamicResource InterfaceBodySize}"/>
         <Setter Property="Foreground" Value="{DynamicResource ButtonInk}"/>
-        <Setter Property="Background" Value="{DynamicResource Surface}"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource Stroke}"/>
+        <Setter Property="Background" Value="{DynamicResource ButtonBackground}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource ButtonBorder}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="Padding" Value="11,5"/>
-        <Setter Property="MinHeight" Value="33"/>
-        <Setter Property="FontWeight" Value="{DynamicResource InterfaceSemibold}"/>
+        <Setter Property="Padding" Value="{DynamicResource ButtonPadding}"/>
+        <Setter Property="MinHeight" Value="{DynamicResource ButtonMinHeight}"/>
+        <Setter Property="FontWeight" Value="{DynamicResource ButtonWeight}"/>
+        <Setter Property="FocusVisualStyle" Value="{DynamicResource ButtonFocusStyle}"/>
         <Setter Property="Cursor" Value="Hand"/>
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="Button">
-                    <Border x:Name="Chrome" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{DynamicResource CornerSecondary}">
-                        <Grid>
-                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" Margin="{TemplateBinding Padding}"
-                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}" RecognizesAccessKey="True"/>
-                            <Control Style="{StaticResource ControlBevel}" Tag="{Binding IsPressed, RelativeSource={RelativeSource TemplatedParent}}"/>
-                            <Rectangle x:Name="FocusOutline" Style="{StaticResource ClassicFocusOutline}"/>
-                            <Border x:Name="DefaultOutline" Style="{StaticResource ClassicDefaultOutline}"/>
-                        </Grid>
-                    </Border>
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource Hover}"/>
-                        </Trigger>
-                        <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Chrome" Property="Opacity" Value="{DynamicResource ButtonPressedOpacity}"/>
-                        </Trigger>
-                        <Trigger Property="IsDefaulted" Value="True">
-                            <Setter TargetName="DefaultOutline" Property="Visibility" Value="{DynamicResource ClassicFocusVisibility}"/>
-                        </Trigger>
-                        <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource AccentBlue}"/>
-                            <Setter TargetName="FocusOutline" Property="Visibility" Value="{DynamicResource ClassicFocusVisibility}"/>
-                        </Trigger>
-                        <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="Chrome" Property="Opacity" Value=".42"/>
-                        </Trigger>
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
+        <Setter Property="Template" Value="{DynamicResource StandardButtonTemplate}"/>
     </Style>
+    <ControlTemplate x:Key="RetroPrimaryButtonTemplate" TargetType="Button">
+        <Border x:Name="Chrome" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{DynamicResource CornerButton}">
+            <Grid>
+                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}"/>
+                <Control Style="{StaticResource ControlBevel}" Tag="{Binding IsPressed, RelativeSource={RelativeSource TemplatedParent}}"/>
+                <Rectangle x:Name="FocusOutline" Style="{StaticResource ClassicFocusOutline}"/>
+                <Border x:Name="DefaultOutline" Style="{StaticResource ClassicDefaultOutline}" Visibility="{DynamicResource ClassicFocusVisibility}"/>
+                <Grid x:Name="TerminalBrackets" Visibility="{DynamicResource TerminalPromptVisibility}" IsHitTestVisible="False">
+                    <TextBlock Text="[" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="7,0,0,0"/>
+                    <TextBlock Text="]" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                </Grid>
+            </Grid>
+        </Border>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource AccentHover}"/>
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="Chrome" Property="Opacity" Value="{DynamicResource ButtonPressedOpacity}"/>
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource AccentBlue}"/>
+                <Setter TargetName="FocusOutline" Property="Visibility" Value="{DynamicResource ClassicFocusVisibility}"/>
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
     <Style x:Key="Primary" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
         <Setter Property="Background" Value="{DynamicResource Accent}"/>
-        <Setter Property="Foreground" Value="{DynamicResource AccentInk}"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
-        <Setter Property="FontWeight" Value="{DynamicResource InterfaceBold}"/>
-        <Setter Property="MinHeight" Value="44"/>
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="Button">
-                    <Border x:Name="Chrome" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{DynamicResource CornerButton}">
-                        <Grid>
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}"/>
-                            <Control Style="{StaticResource ControlBevel}" Tag="{Binding IsPressed, RelativeSource={RelativeSource TemplatedParent}}"/>
-                            <Rectangle x:Name="FocusOutline" Style="{StaticResource ClassicFocusOutline}"/>
-                            <Border x:Name="DefaultOutline" Style="{StaticResource ClassicDefaultOutline}" Visibility="{DynamicResource ClassicFocusVisibility}"/>
-                            <Grid x:Name="TerminalBrackets" Visibility="{DynamicResource TerminalPromptVisibility}" IsHitTestVisible="False">
-                                <TextBlock Text="[" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="7,0,0,0"/>
-                                <TextBlock Text="]" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,7,0"/>
-                            </Grid>
-                        </Grid>
-                    </Border>
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource AccentHover}"/>
-                        </Trigger>
-                        <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Chrome" Property="Opacity" Value="{DynamicResource ButtonPressedOpacity}"/>
-                        </Trigger>
-                        <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource AccentBlue}"/>
-                            <Setter TargetName="FocusOutline" Property="Visibility" Value="{DynamicResource ClassicFocusVisibility}"/>
-                        </Trigger>
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
+        <Setter Property="Foreground" Value="{DynamicResource PrimaryButtonInk}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource PrimaryButtonBorder}"/>
+        <Setter Property="FontWeight" Value="{DynamicResource PrimaryButtonWeight}"/>
+        <Setter Property="Tag" Value="Accent"/>
+        <Setter Property="Template" Value="{DynamicResource PrimaryButtonTemplate}"/>
+    </Style>
+    <Style x:Key="SubtleButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="Tag" Value="Subtle"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderBrush" Value="Transparent"/>
     </Style>
     <Style x:Key="Nav" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
         <Setter Property="Background" Value="Transparent"/>
@@ -298,19 +324,36 @@
                     <Border x:Name="NavRow" Background="{TemplateBinding Background}" CornerRadius="{DynamicResource CornerNav}"
                             BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1">
                         <Grid>
-                            <Border x:Name="Marker" Width="3" Height="16" Background="{DynamicResource NavSelectionInk}" CornerRadius="{DynamicResource CornerMark}"
+                            <Border x:Name="Marker" Width="3" Height="16" Background="{DynamicResource NavigationIndicator}" CornerRadius="{DynamicResource CornerMark}"
                                     HorizontalAlignment="Left" Visibility="Collapsed"/>
                             <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center" HorizontalAlignment="Left"/>
                         </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="NavRow" Property="Background" Value="{DynamicResource Hover}"/>
+                            <Setter TargetName="NavRow" Property="Background" Value="{DynamicResource NavigationHover}"/>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="NavRow" Property="Background" Value="{DynamicResource NavigationPressed}"/>
                         </Trigger>
                         <Trigger Property="Tag" Value="Active">
                             <Setter TargetName="Marker" Property="Visibility" Value="Visible"/>
-                            <Setter TargetName="NavRow" Property="Background" Value="{DynamicResource Selected}"/>
+                            <Setter TargetName="NavRow" Property="Background" Value="{DynamicResource NavigationSelected}"/>
                         </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="Tag" Value="Active"/>
+                                <Condition Property="IsMouseOver" Value="True"/>
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="NavRow" Property="Background" Value="{DynamicResource NavigationSelectedHover}"/>
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="Tag" Value="Active"/>
+                                <Condition Property="IsPressed" Value="True"/>
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="NavRow" Property="Background" Value="{DynamicResource NavigationSelectedPressed}"/>
+                        </MultiTrigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
                             <Setter TargetName="NavRow" Property="BorderBrush" Value="{DynamicResource AccentBlue}"/>
                         </Trigger>
@@ -320,7 +363,7 @@
         </Setter>
         <Style.Triggers>
             <Trigger Property="Tag" Value="Active">
-                <Setter Property="Background" Value="{DynamicResource Selected}"/>
+                <Setter Property="Background" Value="{DynamicResource NavigationSelected}"/>
                 <Setter Property="Foreground" Value="{DynamicResource NavSelectionInk}"/>
             </Trigger>
         </Style.Triggers>
@@ -512,7 +555,7 @@
     </Style>
     <Style TargetType="ListBoxItem">
         <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-        <Setter Property="Padding" Value="9,7"/>
+        <Setter Property="Padding" Value="{DynamicResource ListRowPadding}"/>
         <Setter Property="Margin" Value="2,1"/>
         <Setter Property="Template">
             <Setter.Value>
@@ -543,6 +586,8 @@
         <Setter Property="BorderBrush" Value="{DynamicResource Stroke}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+        <Setter Property="FontFamily" Value="{DynamicResource InterfaceFont}"/>
+        <Setter Property="FontSize" Value="{DynamicResource MenuFontSize}"/>
         <Setter Property="Padding" Value="{DynamicResource MenuPadding}"/>
         <Setter Property="SnapsToDevicePixels" Value="True"/>
         <Setter Property="Template">
