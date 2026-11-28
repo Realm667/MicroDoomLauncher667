@@ -9,6 +9,7 @@
     <SolidColorBrush x:Key="Hover" Color="#303335"/>
     <SolidColorBrush x:Key="Selected" Color="#243541"/>
     <SolidColorBrush x:Key="Ink" Color="#F4F2EF"/>
+    <SolidColorBrush x:Key="HeadingInk" Color="#F4F2EF"/>
     <SolidColorBrush x:Key="Muted" Color="#B1ACA6"/>
     <SolidColorBrush x:Key="Accent" Color="#4CAA9F"/>
     <SolidColorBrush x:Key="AccentHover" Color="#44998F"/>
@@ -23,31 +24,51 @@
     <SolidColorBrush x:Key="Checkmark" Color="#071013"/>
     <SolidColorBrush x:Key="BevelLight" Color="#FFFFFF"/>
     <SolidColorBrush x:Key="BevelShadow" Color="#404040"/>
+    <SolidColorBrush x:Key="BevelInnerLight" Color="#DFDFDF"/>
+    <SolidColorBrush x:Key="BevelInnerShadow" Color="#808080"/>
+    <SolidColorBrush x:Key="MenuBackground" Color="#222426"/>
+    <SolidColorBrush x:Key="DropdownBackground" Color="#222426"/>
     <FontFamily x:Key="InterfaceFont">Segoe UI</FontFamily>
+    <FontFamily x:Key="CommandFont">Consolas</FontFamily>
+    <TextRenderingMode x:Key="InterfaceTextRendering">Auto</TextRenderingMode>
+    <FontWeight x:Key="InterfaceSemibold">SemiBold</FontWeight>
+    <FontWeight x:Key="InterfaceBold">Bold</FontWeight>
     <sys:String x:Key="CheckGlyph">✓</sys:String>
     <CornerRadius x:Key="CornerMark">1</CornerRadius>
     <CornerRadius x:Key="CornerThumb">3</CornerRadius>
     <CornerRadius x:Key="CornerSmall">4</CornerRadius>
     <CornerRadius x:Key="CornerNav">6</CornerRadius>
     <CornerRadius x:Key="CornerControl">7</CornerRadius>
+    <CornerRadius x:Key="CornerSecondary">7</CornerRadius>
     <CornerRadius x:Key="CornerButton">8</CornerRadius>
     <CornerRadius x:Key="CornerPanel">10</CornerRadius>
     <CornerRadius x:Key="CornerCard">12</CornerRadius>
     <CornerRadius x:Key="CornerTab">7,7,0,0</CornerRadius>
     <CornerRadius x:Key="CornerLaunchPanel">0,10,10,10</CornerRadius>
     <Visibility x:Key="BevelVisibility">Collapsed</Visibility>
-    <Thickness x:Key="BevelBottom">0,0,1,1</Thickness>
+    <Visibility x:Key="InnerBevelVisibility">Collapsed</Visibility>
+    <Visibility x:Key="ModernDropVisibility">Visible</Visibility>
+    <Visibility x:Key="ThemeIconsVisibility">Visible</Visibility>
+    <Visibility x:Key="CommandPromptVisibility">Collapsed</Visibility>
+    <Thickness x:Key="ArgumentPadding">9,4</Thickness>
+    <PopupAnimation x:Key="DropdownAnimation">Fade</PopupAnimation>
     <BooleanToVisibilityConverter x:Key="BooleanVisibility"/>
     <ControlTemplate x:Key="Bevel" TargetType="Control">
         <Grid>
-            <Border x:Name="BevelTop" BorderBrush="{StaticResource BevelLight}" BorderThickness="1,1,0,0"/>
-            <Border x:Name="BevelBottomEdge" BorderBrush="{StaticResource BevelShadow}" BorderThickness="{DynamicResource BevelBottom}"/>
+            <Border x:Name="BevelTop" BorderBrush="{DynamicResource BevelLight}" BorderThickness="1,1,0,0"/>
+            <Border x:Name="BevelBottomEdge" BorderBrush="{DynamicResource BevelShadow}" BorderThickness="0,0,1,1"/>
+            <Border x:Name="InnerTop" Margin="1" BorderBrush="{StaticResource BevelInnerLight}" BorderThickness="1,1,0,0"
+                    Visibility="{DynamicResource InnerBevelVisibility}"/>
+            <Border x:Name="InnerBottom" Margin="1" BorderBrush="{StaticResource BevelInnerShadow}" BorderThickness="0,0,1,1"
+                    Visibility="{DynamicResource InnerBevelVisibility}"/>
         </Grid>
         <ControlTemplate.Triggers>
-            <Trigger Property="Tag" Value="True">
-                <Setter TargetName="BevelTop" Property="BorderBrush" Value="{StaticResource BevelShadow}"/>
-                <Setter TargetName="BevelBottomEdge" Property="BorderBrush" Value="{StaticResource BevelLight}"/>
-            </Trigger>
+            <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" Value="True">
+                <Setter TargetName="BevelTop" Property="BorderBrush" Value="{DynamicResource BevelShadow}"/>
+                <Setter TargetName="BevelBottomEdge" Property="BorderBrush" Value="{DynamicResource BevelLight}"/>
+                <Setter TargetName="InnerTop" Property="BorderBrush" Value="{StaticResource BevelInnerShadow}"/>
+                <Setter TargetName="InnerBottom" Property="BorderBrush" Value="{StaticResource BevelInnerLight}"/>
+            </DataTrigger>
         </ControlTemplate.Triggers>
     </ControlTemplate>
     <Style x:Key="ControlBevel" TargetType="Control">
@@ -97,6 +118,7 @@
         <Setter Property="FontSize" Value="14"/>
         <Setter Property="Width" Value="24"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Visibility" Value="{DynamicResource ThemeIconsVisibility}"/>
     </Style>
 
     <Style x:Key="MutedText" TargetType="TextBlock">
@@ -105,13 +127,14 @@
     </Style>
     <Style x:Key="SectionTitle" TargetType="TextBlock">
         <Setter Property="FontSize" Value="19"/>
-        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="FontWeight" Value="{DynamicResource InterfaceSemibold}"/>
+        <Setter Property="Foreground" Value="{DynamicResource HeadingInk}"/>
     </Style>
     <Style x:Key="FieldLabel" TargetType="TextBlock">
         <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
         <Setter Property="Margin" Value="0,0,0,6"/>
         <Setter Property="FontSize" Value="12"/>
-        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="FontWeight" Value="{DynamicResource InterfaceSemibold}"/>
     </Style>
     <Style x:Key="Card" TargetType="Border">
         <Setter Property="Background" Value="{DynamicResource Surface}"/>
@@ -128,13 +151,13 @@
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="Padding" Value="11,5"/>
         <Setter Property="MinHeight" Value="33"/>
-        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="FontWeight" Value="{DynamicResource InterfaceSemibold}"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Border x:Name="Chrome" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{DynamicResource CornerControl}">
+                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{DynamicResource CornerSecondary}">
                         <Grid>
                             <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" Margin="{TemplateBinding Padding}"
                                               VerticalAlignment="{TemplateBinding VerticalContentAlignment}" RecognizesAccessKey="True"/>
@@ -163,7 +186,7 @@
         <Setter Property="Background" Value="{DynamicResource Accent}"/>
         <Setter Property="Foreground" Value="{DynamicResource AccentInk}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
-        <Setter Property="FontWeight" Value="Bold"/>
+        <Setter Property="FontWeight" Value="{DynamicResource InterfaceBold}"/>
         <Setter Property="MinHeight" Value="44"/>
         <Setter Property="Template">
             <Setter.Value>
@@ -303,9 +326,19 @@
                                       IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
                             <ToggleButton.Template>
                                 <ControlTemplate TargetType="ToggleButton">
-                                    <Border Background="Transparent" Padding="0,0,10,0">
-                                        <TextBlock Text="▾" Foreground="{DynamicResource Muted}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
-                                    </Border>
+                                    <Grid Background="Transparent">
+                                        <TextBlock Text="▾" Foreground="{DynamicResource Muted}" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                   Margin="0,0,10,0" Visibility="{DynamicResource ModernDropVisibility}"/>
+                                        <Border x:Name="ClassicDropButton" Width="21" Margin="1" HorizontalAlignment="Right"
+                                                Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Stroke}" BorderThickness="1"
+                                                Visibility="{DynamicResource BevelVisibility}">
+                                            <Grid>
+                                                <Path Data="M 0,0 L 8,0 L 4,4 Z" Width="8" Height="4" Stretch="Fill"
+                                                      Fill="{DynamicResource Ink}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                <Control Style="{StaticResource ControlBevel}" Tag="{Binding IsPressed, RelativeSource={RelativeSource TemplatedParent}}"/>
+                                            </Grid>
+                                        </Border>
+                                    </Grid>
                                 </ControlTemplate>
                             </ToggleButton.Template>
                         </ToggleButton>
@@ -318,8 +351,8 @@
                         <TextBlock x:Name="Placeholder" Text="{TemplateBinding Tag}" IsHitTestVisible="False" Visibility="Collapsed"
                                    Foreground="{DynamicResource Muted}" Margin="10,0,28,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                         <Popup x:Name="PART_Popup" Placement="Bottom" AllowsTransparency="True" Focusable="False"
-                               IsOpen="{TemplateBinding IsDropDownOpen}" PopupAnimation="Fade">
-                            <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Stroke}" BorderThickness="1"
+                               IsOpen="{TemplateBinding IsDropDownOpen}" PopupAnimation="{DynamicResource DropdownAnimation}">
+                            <Border Background="{DynamicResource DropdownBackground}" BorderBrush="{DynamicResource Stroke}" BorderThickness="1"
                                     CornerRadius="{DynamicResource CornerControl}" Padding="3" MinWidth="{TemplateBinding ActualWidth}" MaxHeight="{TemplateBinding MaxDropDownHeight}">
                                 <ScrollViewer CanContentScroll="True">
                                     <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/>
@@ -361,7 +394,7 @@
                     <DockPanel Background="Transparent">
                         <Border x:Name="Mark" Width="16" Height="16" VerticalAlignment="Center" CornerRadius="{DynamicResource CornerSmall}"
                                 Background="{DynamicResource Input}" BorderThickness="1" BorderBrush="{DynamicResource Muted}">
-                            <TextBlock x:Name="Tick" Text="{DynamicResource CheckGlyph}" FontWeight="Bold" FontSize="11" Visibility="Hidden"
+                            <TextBlock x:Name="Tick" Text="{DynamicResource CheckGlyph}" FontWeight="{DynamicResource InterfaceBold}" FontSize="11" Visibility="Hidden"
                                        Foreground="{DynamicResource Checkmark}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" RecognizesAccessKey="True"/>
@@ -422,7 +455,7 @@
         </Setter>
     </Style>
     <Style TargetType="ContextMenu">
-        <Setter Property="Background" Value="{DynamicResource Surface}"/>
+        <Setter Property="Background" Value="{DynamicResource MenuBackground}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource Stroke}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
@@ -502,7 +535,7 @@
     </Style>
     <Style x:Key="LaunchTabItem" TargetType="TabItem">
         <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
-        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="FontWeight" Value="{DynamicResource InterfaceSemibold}"/>
         <Setter Property="Margin" Value="0,0,3,0"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Template">
@@ -553,7 +586,7 @@
                         <Popup x:Name="PART_Popup" Placement="Right" PlacementTarget="{Binding ElementName=MenuRow}"
                                IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}"
                                AllowsTransparency="True" Focusable="False">
-                            <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Stroke}" BorderThickness="1"
+                            <Border Background="{DynamicResource MenuBackground}" BorderBrush="{DynamicResource Stroke}" BorderThickness="1"
                                     CornerRadius="{DynamicResource CornerControl}" Padding="4" MinWidth="140">
                                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
                                               CanContentScroll="True" Focusable="False">

@@ -44,14 +44,14 @@ internal static class LauncherThemes
         new("windows-95", "Windows 95", Look.Windows95, new(
             "C0C0C0", "C0C0C0", "C0C0C0", "FFFFFF", "808080", "D4D0C8", "000080",
             "000000", "414141", "C0C0C0", "D4D0C8", "008080", "000000", "800000", "000080", "FFFFFF")),
-        new("ms-dos", "MS-DOS", Look.Dos, new(
-            "000000", "000000", "000000", "000000", "555555", "252525", "0000AA",
-            "AAAAAA", "AAAAAA", "AAAAAA", "FFFFFF", "55FFFF", "000000", "FF5555", "55FFFF", "FFFFFF"))
+        new("ms-dos", "MS-DOS 6.22", Look.Dos, new(
+            "000000", "000000", "000000", "000000", "555555", "252525", "AAAAAA",
+            "AAAAAA", "AAAAAA", "AAAAAA", "FFFFFF", "FFFFFF", "000000", "FFFFFF", "FFFFFF", "000000"))
     ];
 
     private static readonly string[] RoundedCorners =
     [
-        "CornerMark", "CornerThumb", "CornerSmall", "CornerNav", "CornerControl", "CornerButton",
+        "CornerMark", "CornerThumb", "CornerSmall", "CornerNav", "CornerControl", "CornerSecondary", "CornerButton",
         "CornerPanel", "CornerCard", "CornerTab", "CornerLaunchPanel"
     ];
 
@@ -59,6 +59,7 @@ internal static class LauncherThemes
     internal static IReadOnlyList<Option> Options => Presets;
     internal static Option Current { get; private set; } = Presets[0];
     internal static bool DarkCaption => Current.Appearance is Look.Dark or Look.Dos or Look.Windows311 or Look.Windows95;
+    internal static bool SquareCaption => Current.Appearance is Look.Dos or Look.Windows311 or Look.Windows95;
     internal static Color CaptionBackground => ReadColor(Current.Appearance switch
     {
         Look.Windows311 or Look.Windows95 => "000080",
@@ -83,6 +84,7 @@ internal static class LauncherThemes
         Brush("Hover", palette.Hover);
         Brush("Selected", palette.Selected);
         Brush("Ink", palette.Ink);
+        Brush("HeadingInk", Current.Appearance == Look.Dos ? "FFFFFF" : palette.Ink);
         Brush("Muted", palette.Muted);
         Brush("Accent", palette.Accent);
         Brush("AccentHover", palette.AccentHover);
@@ -95,20 +97,44 @@ internal static class LauncherThemes
         Brush("CheckedBox", palette.Accent);
         Brush("Checkmark", palette.AccentInk);
         Brush("Error", palette.Error);
+        Brush("MenuBackground", Current.Appearance == Look.Windows311 ? palette.Input : palette.Surface);
+        Brush("DropdownBackground", Current.Appearance is Look.Windows311 or Look.Windows95 ? palette.Input : palette.Surface);
 
-        if (Current.Appearance is Look.Windows311 or Look.Windows95 or Look.Dos)
+        if (SquareCaption)
         {
             foreach (var key in RoundedCorners)
                 resources[key] = new CornerRadius(0);
-            resources["InterfaceFont"] = new FontFamily(Current.Appearance == Look.Dos ? "Lucida Console" : "Microsoft Sans Serif");
             resources["CheckGlyph"] = Current.Appearance switch { Look.Windows311 => "×", Look.Dos => "X", _ => "✓" };
+            resources["DropdownAnimation"] = System.Windows.Controls.Primitives.PopupAnimation.None;
             Brush("CheckedBox", palette.Input);
             Brush("Checkmark", palette.Ink);
         }
         if (Current.Appearance is Look.Windows311 or Look.Windows95)
         {
+            resources["InterfaceFont"] = new FontFamily("Microsoft Sans Serif");
             resources["BevelVisibility"] = Visibility.Visible;
-            resources["BevelBottom"] = Current.Appearance == Look.Windows95 ? new Thickness(0, 0, 2, 2) : new Thickness(0, 0, 1, 1);
+            resources["ModernDropVisibility"] = Visibility.Collapsed;
+            if (Current.Appearance == Look.Windows95)
+                resources["InnerBevelVisibility"] = Visibility.Visible;
+            else
+            {
+                Brush("BevelShadow", "808080");
+                resources["CornerSecondary"] = new CornerRadius(2);
+                resources["CornerButton"] = new CornerRadius(2);
+            }
+        }
+        if (Current.Appearance == Look.Dos)
+        {
+            var font = new FontFamily(new Uri("pack://application:,,,/MicroDoomLauncher667;component/"),
+                "./Assets/Fonts/#PxPlus IBM VGA 9x16, Lucida Console");
+            resources["InterfaceFont"] = font;
+            resources["CommandFont"] = font;
+            resources["InterfaceTextRendering"] = TextRenderingMode.Aliased;
+            resources["InterfaceSemibold"] = FontWeights.Normal;
+            resources["InterfaceBold"] = FontWeights.Normal;
+            resources["ThemeIconsVisibility"] = Visibility.Collapsed;
+            resources["CommandPromptVisibility"] = Visibility.Visible;
+            resources["ArgumentPadding"] = new Thickness(27, 4, 9, 4);
         }
 
         var dictionaries = application.Resources.MergedDictionaries;

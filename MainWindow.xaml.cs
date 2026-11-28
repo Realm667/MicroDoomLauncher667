@@ -891,6 +891,11 @@ public partial class MainWindow : Window
             Text = $"{App.DisplayName} {typeof(MainWindow).Assembly.GetName().Version?.ToString(3)}\n{T("WindowsLauncher")}",
             Style = (Style)FindResource("MutedText")
         });
+        dialog.Form.Children.Add(new TextBlock
+        {
+            Text = "PxPlus IBM VGA 9x16 © VileR\nint10h.org/oldschool-pc-fonts/ · CC BY-SA 4.0",
+            Style = (Style)FindResource("MutedText"), Margin = new(0, 10, 0, 0)
+        });
         dialog.ShowDialog();
     }
 
@@ -915,8 +920,9 @@ public partial class MainWindow : Window
         var text = new TextBox
         {
             Text = command.Display, IsReadOnly = true, TextWrapping = TextWrapping.Wrap, MinHeight = 78,
-            MaxHeight = 250, FontFamily = new("Consolas"), VerticalScrollBarVisibility = ScrollBarVisibility.Auto
+            MaxHeight = 250, VerticalScrollBarVisibility = ScrollBarVisibility.Auto
         };
+        text.SetResourceReference(TextBox.FontFamilyProperty, "CommandFont");
         dialog.Form.Children.Add(text);
         dialog.Form.Children.Add(new TextBlock
         {

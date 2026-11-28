@@ -25,6 +25,7 @@ internal sealed class LauncherDialog : Window
         ShowInTaskbar = false;
         FontSize = owner.FontSize;
         SetResourceReference(FontFamilyProperty, "InterfaceFont");
+        SetResourceReference(TextOptions.TextRenderingModeProperty, "InterfaceTextRendering");
         SetResourceReference(BackgroundProperty, "Canvas");
         SetResourceReference(ForegroundProperty, "Ink");
         SourceInitialized += (_, _) => ApplyThemeTitle(this);
@@ -103,6 +104,8 @@ internal sealed class LauncherDialog : Window
         var foreground = ColorRef(LauncherThemes.CaptionForeground);
         DwmSetWindowAttribute(handle, 35, ref background, sizeof(int));
         DwmSetWindowAttribute(handle, 36, ref foreground, sizeof(int));
+        var cornerPreference = LauncherThemes.SquareCaption ? 1 : 0;
+        DwmSetWindowAttribute(handle, 33, ref cornerPreference, sizeof(int));
     }
 
     private static int ColorRef(Color color) => color.R | color.G << 8 | color.B << 16;

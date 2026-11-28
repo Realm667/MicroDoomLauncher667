@@ -4,6 +4,7 @@
         xmlns:local="clr-namespace:QZDL4"
         Title="{x:Static local:App.DisplayName}" Icon="Assets/LauncherMark.png" Width="936" Height="680" MinWidth="820" MinHeight="548"
         Background="{DynamicResource Canvas}" Foreground="{DynamicResource Ink}" FontFamily="{DynamicResource InterfaceFont}" FontSize="13"
+        TextOptions.TextRenderingMode="{DynamicResource InterfaceTextRendering}"
         WindowStartupLocation="CenterScreen" UseLayoutRounding="True" PreviewKeyDown="WindowKeyDown">
     <Window.Resources>
         <DataTemplate x:Key="ModRow">
@@ -11,7 +12,7 @@
                 <CheckBox IsChecked="{Binding Enabled, Mode=OneWay}" Click="ToggleMod" Focusable="True" Width="26"
                           ToolTip="{DynamicResource Loc.LoadFile}" AutomationProperties.Name="{Binding Name}"/>
                 <StackPanel>
-                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding Name}" FontWeight="{DynamicResource InterfaceSemibold}" TextTrimming="CharacterEllipsis"/>
                     <TextBlock x:Name="ModPath" Text="{Binding Path}" FontSize="11" Foreground="{DynamicResource Muted}" TextTrimming="CharacterEllipsis"
                                Visibility="{Binding PathsVisible, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BooleanVisibility}}"/>
                 </StackPanel>
@@ -96,9 +97,9 @@
             <DockPanel Margin="9,15,9,12">
                 <StackPanel DockPanel.Dock="Top" Margin="3,0,0,20" Orientation="Horizontal" AutomationProperties.Name="{x:Static local:App.DisplayName}">
                     <Image Source="Assets/LauncherMark.png" Width="34" Height="34" VerticalAlignment="Center"
-                           RenderOptions.BitmapScalingMode="HighQuality"/>
+                           RenderOptions.BitmapScalingMode="HighQuality" Visibility="{DynamicResource ThemeIconsVisibility}"/>
                     <StackPanel Margin="8,0,0,0" VerticalAlignment="Center">
-                        <TextBlock Text="MICRO DOOM" FontSize="13" FontWeight="Bold"/>
+                        <TextBlock Text="MICRO DOOM" FontSize="13" FontWeight="{DynamicResource InterfaceBold}"/>
                         <TextBlock Text="LAUNCHER 667" Foreground="{DynamicResource Muted}" FontSize="11"/>
                     </StackPanel>
                 </StackPanel>
@@ -148,7 +149,8 @@
                         </ContextMenu>
                     </Button.ContextMenu>
                 </Button>
-                <TextBlock x:Name="ViewTitle" Text="{DynamicResource Loc.Start}" FontSize="24" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <TextBlock x:Name="ViewTitle" Text="{DynamicResource Loc.Start}" FontSize="24"
+                           FontWeight="{DynamicResource InterfaceSemibold}" Foreground="{DynamicResource HeadingInk}" VerticalAlignment="Center"/>
             </DockPanel>
         </Border>
 
@@ -226,11 +228,13 @@
                                              SelectionChanged="ModSelectionChanged" MouseDoubleClick="ModsDoubleClick"
                                              AutomationProperties.Name="{DynamicResource Loc.LoadOrder}"/>
                                     <StackPanel x:Name="ModEmpty" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" Margin="12">
-                                        <Border Width="44" Height="44" CornerRadius="{DynamicResource CornerPanel}" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Stroke}" BorderThickness="1">
+                                        <Border Width="44" Height="44" CornerRadius="{DynamicResource CornerPanel}" Background="{DynamicResource Surface}"
+                                                BorderBrush="{DynamicResource Stroke}" BorderThickness="1" Visibility="{DynamicResource ThemeIconsVisibility}">
                                             <TextBlock Text="&#xE8B7;" FontFamily="Segoe MDL2 Assets" Foreground="{DynamicResource AccentText}" FontSize="20"
                                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         </Border>
-                                        <TextBlock Text="{DynamicResource Loc.DropMods}" FontSize="15" FontWeight="SemiBold" TextAlignment="Center" Margin="0,11,0,3"/>
+                                        <TextBlock Text="{DynamicResource Loc.DropMods}" FontSize="15" FontWeight="{DynamicResource InterfaceSemibold}"
+                                                   TextAlignment="Center" Margin="0,11,0,3"/>
                                         <TextBlock Text="{DynamicResource Loc.SupportedMods}" Style="{StaticResource MutedText}" TextAlignment="Center" FontSize="12"/>
                                     </StackPanel>
                                 </Grid>
@@ -287,8 +291,13 @@
                                     </StackPanel>
                                 </Grid>
                                 <TextBlock Text="{DynamicResource Loc.ExtraArguments}" Style="{StaticResource FieldLabel}"/>
-                                <TextBox x:Name="ExtraArguments" FontFamily="Consolas" AutomationProperties.Name="{DynamicResource Loc.ExtraArguments}"
-                                         ToolTip="{DynamicResource Loc.ArgumentsHint}"/>
+                                <Grid>
+                                    <TextBox x:Name="ExtraArguments" FontFamily="{DynamicResource CommandFont}" Padding="{DynamicResource ArgumentPadding}"
+                                             AutomationProperties.Name="{DynamicResource Loc.ExtraArguments}" ToolTip="{DynamicResource Loc.ArgumentsHint}"/>
+                                    <TextBlock x:Name="ArgumentPrompt" Text="&gt;" VerticalAlignment="Center" Margin="10,0,0,0"
+                                               FontFamily="{DynamicResource CommandFont}" IsHitTestVisible="False"
+                                               Visibility="{DynamicResource CommandPromptVisibility}"/>
+                                </Grid>
                                 <Border BorderBrush="{DynamicResource Stroke}" BorderThickness="0,1,0,0" Margin="0,12,0,10"/>
                                 <Button x:Name="MultiplayerButton" Click="EditMultiplayer" Style="{StaticResource LaunchSecondaryButton}"
                                         HorizontalContentAlignment="Left" AutomationProperties.Name="{DynamicResource Loc.EditMultiplayer}"/>
@@ -332,7 +341,7 @@
                         <StackPanel>
                             <TextBlock Text="{DynamicResource Loc.LaunchBehavior}" Style="{StaticResource SectionTitle}" Margin="0,0,0,13"/>
                             <TextBlock Text="{DynamicResource Loc.AlwaysArguments}" Style="{StaticResource FieldLabel}"/>
-                            <TextBox x:Name="AlwaysArguments" FontFamily="Consolas" AutomationProperties.Name="{DynamicResource Loc.AlwaysArguments}"/>
+                            <TextBox x:Name="AlwaysArguments" FontFamily="{DynamicResource CommandFont}" AutomationProperties.Name="{DynamicResource Loc.AlwaysArguments}"/>
                             <CheckBox x:Name="CloseOnLaunch" Content="{DynamicResource Loc.CloseOnLaunch}" Margin="0,13,0,0"/>
                             <CheckBox x:Name="RememberMods" Content="{DynamicResource Loc.RememberMods}" Margin="0,7,0,0"/>
                             <CheckBox x:Name="ShowPaths" Content="{DynamicResource Loc.ShowPaths}" Margin="0,7,0,0" Checked="PathsChanged" Unchecked="PathsChanged"/>
