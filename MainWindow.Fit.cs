@@ -60,7 +60,7 @@ public partial class MainWindow
         var available = composition.TransformFromDevice.Transform(new Vector(work.Right - work.Left, work.Bottom - work.Top));
         var maximumWidth = Math.Max(1, Math.Floor(available.X));
         var maximumHeight = Math.Max(1, Math.Floor(available.Y));
-        var requiredWidth = baselineWidth;
+        var requiredWidth = Math.Max(baselineWidth, LauncherThemes.MinimumWindowWidth);
         var requiredHeight = baselineHeight;
         if (TabHeadersScroll.IsVisible && TabHeadersScroll.ViewportWidth > 0)
             requiredWidth = Math.Max(requiredWidth, ActualWidth - TabHeadersScroll.ViewportWidth + TabStripContent.DesiredSize.Width);

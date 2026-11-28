@@ -4,7 +4,15 @@
     <SolidColorBrush x:Key="Canvas" Color="#111114"/>
     <SolidColorBrush x:Key="SideRail" Color="#0E0E11"/>
     <SolidColorBrush x:Key="Surface" Color="#1B1B1F"/>
+    <SolidColorBrush x:Key="LaunchWorkspace" Color="#1B1B1F"/>
+    <SolidColorBrush x:Key="LaunchSecondaryBackground" Color="Transparent"/>
+    <SolidColorBrush x:Key="CardBackground" Color="#1B1B1F"/>
+    <SolidColorBrush x:Key="ToolbarBackground" Color="Transparent"/>
     <SolidColorBrush x:Key="Input" Color="#141418"/>
+    <SolidColorBrush x:Key="InputInk" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="LibraryListBackground" Color="#141418"/>
+    <SolidColorBrush x:Key="LibraryListInk" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="ButtonInk" Color="#FFFFFF"/>
     <SolidColorBrush x:Key="Stroke" Color="#46464C"/>
     <SolidColorBrush x:Key="Hover" Color="#2A2A30"/>
     <SolidColorBrush x:Key="Selected" Color="#19383A"/>
@@ -29,13 +37,30 @@
     <FontFamily x:Key="InterfaceFont">Segoe UI</FontFamily>
     <FontFamily x:Key="CommandFont">Consolas</FontFamily>
     <TextRenderingMode x:Key="InterfaceTextRendering">Auto</TextRenderingMode>
+    <TextFormattingMode x:Key="InterfaceTextFormatting">Ideal</TextFormattingMode>
     <FontWeight x:Key="InterfaceSemibold">SemiBold</FontWeight>
     <FontWeight x:Key="InterfaceBold">Bold</FontWeight>
+    <sys:Double x:Key="InterfaceBodySize">13</sys:Double>
+    <sys:Double x:Key="InterfaceLabelSize">12</sys:Double>
+    <sys:Double x:Key="InterfaceDetailSize">11</sys:Double>
     <sys:Double x:Key="WindowHeadingSize">24</sys:Double>
     <sys:Double x:Key="SectionHeadingSize">19</sys:Double>
     <sys:Double x:Key="LaunchHeadingSize">17</sys:Double>
+    <sys:Double x:Key="EmptyStateHeadingSize">15</sys:Double>
     <sys:Double x:Key="CheckmarkSize">16</sys:Double>
-    <sys:String x:Key="CheckGlyph">✓</sys:String>
+    <sys:Double x:Key="ModCheckboxWidth">26</sys:Double>
+    <sys:Double x:Key="ButtonPressedOpacity">.8</sys:Double>
+    <GridLength x:Key="ModsColumnWidth">1.16*</GridLength>
+    <GridLength x:Key="GameSetupColumnWidth">*</GridLength>
+    <sys:String x:Key="TerminalCheckedText">[X]</sys:String>
+    <sys:Double x:Key="LauncherScrollBarSize">9</sys:Double>
+    <Thickness x:Key="LauncherScrollThumbInset">2</Thickness>
+    <SolidColorBrush x:Key="LauncherScrollTrack" Color="Transparent"/>
+    <SolidColorBrush x:Key="LauncherScrollThumb" Color="#46464C"/>
+    <SolidColorBrush x:Key="LauncherScrollThumbHover" Color="#B9B9BE"/>
+    <SolidColorBrush x:Key="LauncherScrollThumbBorder" Color="Transparent"/>
+    <SolidColorBrush x:Key="ScrollArrowBackground" Color="#1B1B1F"/>
+    <SolidColorBrush x:Key="ScrollArrowInk" Color="#FFFFFF"/>
     <CornerRadius x:Key="CornerMark">1</CornerRadius>
     <CornerRadius x:Key="CornerThumb">3</CornerRadius>
     <CornerRadius x:Key="CornerSmall">4</CornerRadius>
@@ -49,17 +74,25 @@
     <CornerRadius x:Key="CornerLaunchPanel">0,10,10,10</CornerRadius>
     <Visibility x:Key="BevelVisibility">Collapsed</Visibility>
     <Visibility x:Key="ClassicFocusVisibility">Collapsed</Visibility>
-    <Visibility x:Key="TerminalButtonVisibility">Collapsed</Visibility>
+    <Visibility x:Key="TerminalGlyphVisibility">Collapsed</Visibility>
+    <Visibility x:Key="TerminalPromptVisibility">Collapsed</Visibility>
+    <Visibility x:Key="MastersPanelMarkerVisibility">Collapsed</Visibility>
+    <Visibility x:Key="ModernCheckVisibility">Visible</Visibility>
     <Visibility x:Key="ModernDropVisibility">Visible</Visibility>
     <Visibility x:Key="ThemeIconsVisibility">Visible</Visibility>
-    <Visibility x:Key="CommandPromptVisibility">Collapsed</Visibility>
     <Thickness x:Key="ArgumentPadding">9,4</Thickness>
+    <Thickness x:Key="LaunchSecondaryPadding">10,4</Thickness>
+    <Thickness x:Key="MenuPadding">4</Thickness>
+    <Thickness x:Key="MenuItemPadding">11,6</Thickness>
+    <Thickness x:Key="MenuSeparatorMargin">8,4</Thickness>
+    <Thickness x:Key="RaisedLightSides">1,1,0,0</Thickness>
+    <Thickness x:Key="RaisedShadeSides">0,0,1,1</Thickness>
     <PopupAnimation x:Key="DropdownAnimation">Fade</PopupAnimation>
     <BooleanToVisibilityConverter x:Key="BooleanVisibility"/>
     <ControlTemplate x:Key="Bevel" TargetType="Control">
         <Grid>
-            <Border x:Name="BevelTop" BorderBrush="{DynamicResource BevelLight}" BorderThickness="1,1,0,0"/>
-            <Border x:Name="BevelBottomEdge" BorderBrush="{DynamicResource BevelShadow}" BorderThickness="0,0,1,1"/>
+            <Border x:Name="BevelTop" BorderBrush="{DynamicResource BevelLight}" BorderThickness="{DynamicResource RaisedLightSides}"/>
+            <Border x:Name="BevelBottomEdge" BorderBrush="{DynamicResource BevelShadow}" BorderThickness="{DynamicResource RaisedShadeSides}"/>
         </Grid>
         <ControlTemplate.Triggers>
             <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" Value="True">
@@ -84,8 +117,25 @@
         <Setter Property="IsHitTestVisible" Value="False"/>
         <Setter Property="SnapsToDevicePixels" Value="True"/>
     </Style>
+    <Style x:Key="ClassicDefaultOutline" TargetType="Border">
+        <Setter Property="BorderBrush" Value="{DynamicResource Ink}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Margin" Value="-1"/>
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Setter Property="IsHitTestVisible" Value="False"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
+    </Style>
+    <Style x:Key="MastersPanelMarker" TargetType="Rectangle">
+        <Setter Property="DockPanel.Dock" Value="Left"/>
+        <Setter Property="Fill" Value="{DynamicResource HeadingInk}"/>
+        <Setter Property="Width" Value="5"/>
+        <Setter Property="Height" Value="8"/>
+        <Setter Property="Margin" Value="0,0,7,0"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Visibility" Value="{DynamicResource MastersPanelMarkerVisibility}"/>
+    </Style>
     <DataTemplate x:Key="VersionValue">
-        <TextBlock x:Name="ReleaseVersion" Text="{Binding ReleaseLabel}" Foreground="{DynamicResource AccentText}" FontSize="11"
+        <TextBlock x:Name="ReleaseVersion" Text="{Binding ReleaseLabel}" Foreground="{DynamicResource AccentText}" FontSize="{DynamicResource InterfaceDetailSize}"
                    MaxWidth="110" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
                    AutomationProperties.Name="{Binding ReleaseLabel}" ToolTip="{Binding ReleaseLabel}"/>
         <DataTemplate.Triggers>
@@ -139,11 +189,12 @@
     <Style x:Key="FieldLabel" TargetType="TextBlock">
         <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
         <Setter Property="Margin" Value="0,0,0,6"/>
-        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="FontSize" Value="{DynamicResource InterfaceLabelSize}"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
         <Setter Property="FontWeight" Value="{DynamicResource InterfaceSemibold}"/>
     </Style>
     <Style x:Key="Card" TargetType="Border">
-        <Setter Property="Background" Value="{DynamicResource Surface}"/>
+        <Setter Property="Background" Value="{DynamicResource CardBackground}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource Stroke}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="CornerRadius" Value="{DynamicResource CornerCard}"/>
@@ -151,7 +202,7 @@
         <Setter Property="SnapsToDevicePixels" Value="True"/>
     </Style>
     <Style TargetType="Button">
-        <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+        <Setter Property="Foreground" Value="{DynamicResource ButtonInk}"/>
         <Setter Property="Background" Value="{DynamicResource Surface}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource Stroke}"/>
         <Setter Property="BorderThickness" Value="1"/>
@@ -169,6 +220,7 @@
                                               VerticalAlignment="{TemplateBinding VerticalContentAlignment}" RecognizesAccessKey="True"/>
                             <Control Style="{StaticResource ControlBevel}" Tag="{Binding IsPressed, RelativeSource={RelativeSource TemplatedParent}}"/>
                             <Rectangle x:Name="FocusOutline" Style="{StaticResource ClassicFocusOutline}"/>
+                            <Border x:Name="DefaultOutline" Style="{StaticResource ClassicDefaultOutline}"/>
                         </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
@@ -176,7 +228,10 @@
                             <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource Hover}"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Chrome" Property="Opacity" Value=".78"/>
+                            <Setter TargetName="Chrome" Property="Opacity" Value="{DynamicResource ButtonPressedOpacity}"/>
+                        </Trigger>
+                        <Trigger Property="IsDefaulted" Value="True">
+                            <Setter TargetName="DefaultOutline" Property="Visibility" Value="{DynamicResource ClassicFocusVisibility}"/>
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
                             <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource AccentBlue}"/>
@@ -205,11 +260,10 @@
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}"/>
                             <Control Style="{StaticResource ControlBevel}" Tag="{Binding IsPressed, RelativeSource={RelativeSource TemplatedParent}}"/>
                             <Rectangle x:Name="FocusOutline" Style="{StaticResource ClassicFocusOutline}"/>
-                            <Grid Visibility="{DynamicResource TerminalButtonVisibility}" IsHitTestVisible="False">
-                                <Path Data="M 4,0 H 0 V 10 H 4" Stroke="{TemplateBinding Foreground}"
-                                      HorizontalAlignment="Left" VerticalAlignment="Center" Margin="7,0,0,0"/>
-                                <Path Data="M 0,0 H 4 V 10 H 0" Stroke="{TemplateBinding Foreground}"
-                                      HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                            <Border x:Name="DefaultOutline" Style="{StaticResource ClassicDefaultOutline}" Visibility="{DynamicResource ClassicFocusVisibility}"/>
+                            <Grid x:Name="TerminalBrackets" Visibility="{DynamicResource TerminalPromptVisibility}" IsHitTestVisible="False">
+                                <TextBlock Text="[" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="7,0,0,0"/>
+                                <TextBlock Text="]" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,7,0"/>
                             </Grid>
                         </Grid>
                     </Border>
@@ -218,7 +272,7 @@
                             <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource AccentHover}"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Chrome" Property="Opacity" Value=".8"/>
+                            <Setter TargetName="Chrome" Property="Opacity" Value="{DynamicResource ButtonPressedOpacity}"/>
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
                             <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource AccentBlue}"/>
@@ -270,10 +324,10 @@
         </Style.Triggers>
     </Style>
     <Style TargetType="TextBox">
-        <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+        <Setter Property="Foreground" Value="{DynamicResource InputInk}"/>
         <Setter Property="Background" Value="{DynamicResource Input}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource Stroke}"/>
-        <Setter Property="CaretBrush" Value="{DynamicResource Ink}"/>
+        <Setter Property="CaretBrush" Value="{DynamicResource InputInk}"/>
         <Setter Property="SelectionBrush" Value="{DynamicResource AccentBlue}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="MinHeight" Value="36"/>
@@ -324,7 +378,7 @@
         </Setter>
     </Style>
     <Style TargetType="ComboBox">
-        <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+        <Setter Property="Foreground" Value="{DynamicResource InputInk}"/>
         <Setter Property="Background" Value="{DynamicResource Input}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource Stroke}"/>
         <Setter Property="MinHeight" Value="37"/>
@@ -408,12 +462,21 @@
             <Setter.Value>
                 <ControlTemplate TargetType="CheckBox">
                     <DockPanel Background="Transparent">
-                        <Border x:Name="Mark" Width="{DynamicResource CheckmarkSize}" Height="{DynamicResource CheckmarkSize}"
-                                VerticalAlignment="Center" CornerRadius="{DynamicResource CornerSmall}"
-                                Background="{DynamicResource Input}" BorderThickness="1" BorderBrush="{DynamicResource Muted}">
-                            <TextBlock x:Name="Tick" Text="{DynamicResource CheckGlyph}" FontWeight="{DynamicResource InterfaceBold}" FontSize="11" Visibility="Hidden"
-                                       Foreground="{DynamicResource Checkmark}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
+                        <Grid VerticalAlignment="Center">
+                            <Border x:Name="Mark" Width="{DynamicResource CheckmarkSize}" Height="{DynamicResource CheckmarkSize}"
+                                    CornerRadius="{DynamicResource CornerSmall}" Visibility="{DynamicResource ThemeIconsVisibility}"
+                                    Background="{DynamicResource Input}" BorderThickness="1" BorderBrush="{DynamicResource Muted}">
+                                <Grid x:Name="Tick" Visibility="Hidden">
+                                    <TextBlock Text="✓" FontWeight="{DynamicResource InterfaceBold}" FontSize="11"
+                                               Visibility="{DynamicResource ModernCheckVisibility}" Foreground="{DynamicResource Checkmark}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <Path x:Name="ClassicCross" Data="M 0,0 L 6,6 M 6,0 L 0,6" Stroke="{DynamicResource Checkmark}"
+                                          StrokeThickness="1" RenderOptions.EdgeMode="Aliased" Visibility="{DynamicResource ClassicFocusVisibility}"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Grid>
+                            </Border>
+                            <TextBlock x:Name="TerminalCheck" Text="[ ]" Visibility="{DynamicResource TerminalGlyphVisibility}"/>
+                        </Grid>
                         <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" RecognizesAccessKey="True"/>
                     </DockPanel>
                     <ControlTemplate.Triggers>
@@ -421,9 +484,11 @@
                             <Setter TargetName="Mark" Property="Background" Value="{DynamicResource CheckedBox}"/>
                             <Setter TargetName="Mark" Property="BorderBrush" Value="{DynamicResource Stroke}"/>
                             <Setter TargetName="Tick" Property="Visibility" Value="Visible"/>
+                            <Setter TargetName="TerminalCheck" Property="Text" Value="{DynamicResource TerminalCheckedText}"/>
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
                             <Setter TargetName="Mark" Property="BorderBrush" Value="{DynamicResource AccentBlue}"/>
+                            <Setter TargetName="TerminalCheck" Property="TextDecorations" Value="Underline"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter Property="Opacity" Value=".50"/>
@@ -476,7 +541,7 @@
         <Setter Property="BorderBrush" Value="{DynamicResource Stroke}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
-        <Setter Property="Padding" Value="4"/>
+        <Setter Property="Padding" Value="{DynamicResource MenuPadding}"/>
         <Setter Property="SnapsToDevicePixels" Value="True"/>
         <Setter Property="Template">
             <Setter.Value>
@@ -497,7 +562,28 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Separator">
-                    <Border Height="1" Margin="8,4" Background="{TemplateBinding Background}" SnapsToDevicePixels="True"/>
+                    <Border Height="1" Margin="{DynamicResource MenuSeparatorMargin}" Background="{TemplateBinding Background}" SnapsToDevicePixels="True"/>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="ClassicScrollArrow" TargetType="RepeatButton">
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="IsTabStop" Value="False"/>
+        <Setter Property="Width" Value="{DynamicResource LauncherScrollBarSize}"/>
+        <Setter Property="Height" Value="{DynamicResource LauncherScrollBarSize}"/>
+        <Setter Property="Visibility" Value="{DynamicResource BevelVisibility}"/>
+        <Setter Property="Foreground" Value="{DynamicResource ScrollArrowInk}"/>
+        <Setter Property="FontSize" Value="9"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RepeatButton">
+                    <Border Background="{DynamicResource ScrollArrowBackground}" BorderBrush="{DynamicResource Stroke}" BorderThickness="1">
+                        <Grid>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <Control Style="{StaticResource ControlBevel}" Tag="{Binding IsPressed, RelativeSource={RelativeSource TemplatedParent}}"/>
+                        </Grid>
+                    </Border>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
@@ -505,34 +591,50 @@
     <Style x:Key="LaunchScrollViewer" TargetType="ScrollViewer">
         <Style.Resources>
             <Style TargetType="ScrollBar">
-                <Setter Property="Width" Value="9"/>
+                <Setter Property="Width" Value="{DynamicResource LauncherScrollBarSize}"/>
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="ScrollBar">
-                            <Track x:Name="PART_Track" IsDirectionReversed="True">
-                                <Track.DecreaseRepeatButton>
-                                    <RepeatButton x:Name="PageBack" Command="{x:Static ScrollBar.PageUpCommand}" Opacity="0" Focusable="False"/>
-                                </Track.DecreaseRepeatButton>
-                                <Track.Thumb>
-                                    <Thumb Focusable="False">
-                                        <Thumb.Template>
-                                            <ControlTemplate TargetType="Thumb">
-                                                <Border x:Name="ThumbSurface" Background="{DynamicResource Stroke}" CornerRadius="{DynamicResource CornerThumb}" Margin="2"/>
-                                                <ControlTemplate.Triggers>
-                                                    <Trigger Property="IsMouseOver" Value="True">
-                                                        <Setter TargetName="ThumbSurface" Property="Background" Value="{DynamicResource Muted}"/>
-                                                    </Trigger>
-                                                </ControlTemplate.Triggers>
-                                            </ControlTemplate>
-                                        </Thumb.Template>
-                                    </Thumb>
-                                </Track.Thumb>
-                                <Track.IncreaseRepeatButton>
-                                    <RepeatButton x:Name="PageForward" Command="{x:Static ScrollBar.PageDownCommand}" Opacity="0" Focusable="False"/>
-                                </Track.IncreaseRepeatButton>
-                            </Track>
+                            <DockPanel Background="{DynamicResource LauncherScrollTrack}">
+                                <RepeatButton x:Name="LineBack" DockPanel.Dock="Top" Content="▲" Command="{x:Static ScrollBar.LineUpCommand}"
+                                              Style="{StaticResource ClassicScrollArrow}"/>
+                                <RepeatButton x:Name="LineForward" DockPanel.Dock="Bottom" Content="▼" Command="{x:Static ScrollBar.LineDownCommand}"
+                                              Style="{StaticResource ClassicScrollArrow}"/>
+                                <Track x:Name="PART_Track" IsDirectionReversed="True">
+                                    <Track.DecreaseRepeatButton>
+                                        <RepeatButton x:Name="PageBack" Command="{x:Static ScrollBar.PageUpCommand}" Opacity="0" Focusable="False"/>
+                                    </Track.DecreaseRepeatButton>
+                                    <Track.Thumb>
+                                        <Thumb Focusable="False">
+                                            <Thumb.Template>
+                                                <ControlTemplate TargetType="Thumb">
+                                                    <Border x:Name="ThumbSurface" Background="{DynamicResource LauncherScrollThumb}"
+                                                            BorderBrush="{DynamicResource LauncherScrollThumbBorder}" BorderThickness="1"
+                                                            CornerRadius="{DynamicResource CornerThumb}" Margin="{DynamicResource LauncherScrollThumbInset}">
+                                                        <Control Style="{StaticResource ControlBevel}"/>
+                                                    </Border>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Setter TargetName="ThumbSurface" Property="Background" Value="{DynamicResource LauncherScrollThumbHover}"/>
+                                                        </Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Thumb.Template>
+                                        </Thumb>
+                                    </Track.Thumb>
+                                    <Track.IncreaseRepeatButton>
+                                        <RepeatButton x:Name="PageForward" Command="{x:Static ScrollBar.PageDownCommand}" Opacity="0" Focusable="False"/>
+                                    </Track.IncreaseRepeatButton>
+                                </Track>
+                            </DockPanel>
                             <ControlTemplate.Triggers>
                                 <Trigger Property="Orientation" Value="Horizontal">
+                                    <Setter TargetName="LineBack" Property="DockPanel.Dock" Value="Left"/>
+                                    <Setter TargetName="LineForward" Property="DockPanel.Dock" Value="Right"/>
+                                    <Setter TargetName="LineBack" Property="Content" Value="◄"/>
+                                    <Setter TargetName="LineForward" Property="Content" Value="►"/>
+                                    <Setter TargetName="LineBack" Property="Command" Value="{x:Static ScrollBar.LineLeftCommand}"/>
+                                    <Setter TargetName="LineForward" Property="Command" Value="{x:Static ScrollBar.LineRightCommand}"/>
                                     <Setter TargetName="PART_Track" Property="IsDirectionReversed" Value="False"/>
                                     <Setter TargetName="PageBack" Property="Command" Value="{x:Static ScrollBar.PageLeftCommand}"/>
                                     <Setter TargetName="PageForward" Property="Command" Value="{x:Static ScrollBar.PageRightCommand}"/>
@@ -544,7 +646,7 @@
                 <Style.Triggers>
                     <Trigger Property="Orientation" Value="Horizontal">
                         <Setter Property="Width" Value="Auto"/>
-                        <Setter Property="Height" Value="9"/>
+                        <Setter Property="Height" Value="{DynamicResource LauncherScrollBarSize}"/>
                     </Trigger>
                 </Style.Triggers>
             </Style>
@@ -572,7 +674,7 @@
                             <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
                         </Trigger>
                         <Trigger Property="IsSelected" Value="True">
-                            <Setter TargetName="TabSurface" Property="Background" Value="{DynamicResource Surface}"/>
+                            <Setter TargetName="TabSurface" Property="Background" Value="{DynamicResource LaunchWorkspace}"/>
                             <Setter TargetName="TabSurface" Property="BorderThickness" Value="1,1,1,0"/>
                             <Setter TargetName="SelectedMark" Property="Visibility" Value="Visible"/>
                             <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
@@ -591,7 +693,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="MenuItem">
                     <Grid>
-                        <Border x:Name="MenuRow" Padding="11,6" Background="Transparent" CornerRadius="{DynamicResource CornerSmall}">
+                        <Border x:Name="MenuRow" Padding="{DynamicResource MenuItemPadding}" Background="Transparent" CornerRadius="{DynamicResource CornerSmall}">
                             <DockPanel>
                                 <TextBlock x:Name="SubmenuArrow" DockPanel.Dock="Right" Text="▸" Visibility="Collapsed"
                                            Foreground="{DynamicResource Muted}" Margin="16,0,0,0"/>
@@ -604,7 +706,7 @@
                                IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}"
                                AllowsTransparency="True" Focusable="False">
                             <Border Background="{DynamicResource MenuBackground}" BorderBrush="{DynamicResource Stroke}" BorderThickness="1"
-                                    CornerRadius="{DynamicResource CornerControl}" Padding="4" MinWidth="140">
+                                    CornerRadius="{DynamicResource CornerControl}" Padding="{DynamicResource MenuPadding}" MinWidth="140">
                                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
                                               CanContentScroll="True" Focusable="False">
                                     <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle" KeyboardNavigation.TabNavigation="Cycle"/>

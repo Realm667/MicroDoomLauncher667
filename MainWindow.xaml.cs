@@ -45,7 +45,7 @@ public partial class MainWindow : Window
         Use("en");
         InitializeComponent();
         ConfigureWindowFit();
-        SourceInitialized += (_, _) => LauncherDialog.ApplyThemeTitle(this);
+        LauncherDialog.TrackThemeTitle(this);
         LanguageChoice.ItemsSource = Languages;
         ThemeChoice.ItemsSource = LauncherThemes.Options;
         ModsList.ItemsSource = mods;
@@ -631,6 +631,9 @@ public partial class MainWindow : Window
     private void ApplyTheme(string? id)
     {
         LauncherThemes.Apply(id);
+        LauncherThemes.ApplyConfigurationColors(LibraryView);
+        LauncherThemes.ApplyConfigurationColors(SettingsView);
+        LauncherThemes.ApplyConfigurationColors(Footer);
         ThemeChoice.SelectedValue = LauncherThemes.Current.Id;
         LauncherDialog.ApplyThemeTitle(this);
         QueueWindowFit();
@@ -659,7 +662,7 @@ public partial class MainWindow : Window
         };
         MultiplayerButton.Content = $"{T("Multiplayer")}  ·  {mode}";
         var action = session.Mode == GameMode.Single ? "Play" : session.Join ? "JoinGame" : "HostGame";
-        LaunchButton.Content = $"▶  {T(action)}";
+        LaunchButton.Content = T(action);
     }
 
     private LaunchProfile CaptureProfile() => new()
@@ -958,7 +961,11 @@ public partial class MainWindow : Window
 
     private void SetReadyStatus()
     {
-        if (SelectedPort is not { } port)
+        var port = SelectedPort;
+        var path = port?.Path;
+        DosStatusPrompt.Text = path is { Length: >= 3 } && char.IsAsciiLetter(path[0]) && path[1] == ':' && Path.IsPathFullyQualified(path)
+            ? $"{char.ToUpperInvariant(path[0])}:\\>" : ">";
+        if (port is null)
             SetStatus(portName.Length == 0 ? PortSelectionPrompt() : T("PortAliasMissing", portName));
         else if (SelectedIwad is null && iwadName.Length > 0)
             SetStatus(T("IwadAliasMissing", iwadName));

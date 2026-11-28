@@ -26,9 +26,11 @@ internal sealed class LauncherDialog : Window
         FontSize = owner.FontSize;
         SetResourceReference(FontFamilyProperty, "InterfaceFont");
         SetResourceReference(TextOptions.TextRenderingModeProperty, "InterfaceTextRendering");
+        SetResourceReference(TextOptions.TextFormattingModeProperty, "InterfaceTextFormatting");
         SetResourceReference(BackgroundProperty, "Canvas");
         SetResourceReference(ForegroundProperty, "Ink");
-        SourceInitialized += (_, _) => ApplyThemeTitle(this);
+        LauncherThemes.ApplyConfigurationColors(this);
+        TrackThemeTitle(this);
 
         var root = new DockPanel { Margin = new(19), LastChildFill = true };
         var heading = new TextBlock { Text = title, Style = (Style)FindResource("SectionTitle"), Margin = new(0, 0, 0, 14) };
@@ -92,6 +94,13 @@ internal sealed class LauncherDialog : Window
         (container ?? Form).Children.Add(row);
     }
 
+    internal static void TrackThemeTitle(Window window)
+    {
+        window.SourceInitialized += (_, _) => ApplyThemeTitle(window);
+        window.Activated += (_, _) => ApplyThemeTitle(window);
+        window.Deactivated += (_, _) => ApplyThemeTitle(window);
+    }
+
     internal static void ApplyThemeTitle(Window window)
     {
         var handle = new WindowInteropHelper(window).Handle;
@@ -100,8 +109,11 @@ internal sealed class LauncherDialog : Window
         var enabled = LauncherThemes.DarkCaption ? 1 : 0;
         if (DwmSetWindowAttribute(handle, 20, ref enabled, sizeof(int)) != 0)
             DwmSetWindowAttribute(handle, 19, ref enabled, sizeof(int));
-        var background = ColorRef(LauncherThemes.CaptionBackground);
-        var foreground = ColorRef(LauncherThemes.CaptionForeground);
+        var background = ColorRef(LauncherThemes.CaptionBackground(window.IsActive));
+        var foreground = ColorRef(LauncherThemes.CaptionForeground(window.IsActive));
+        const int defaultBorderColor = unchecked((int)0xFFFFFFFF);
+        var border = LauncherThemes.Current.Appearance == LauncherThemes.Look.Windows311 ? ColorRef(Colors.Black) : defaultBorderColor;
+        DwmSetWindowAttribute(handle, 34, ref border, sizeof(int));
         DwmSetWindowAttribute(handle, 35, ref background, sizeof(int));
         DwmSetWindowAttribute(handle, 36, ref foreground, sizeof(int));
         var cornerPreference = LauncherThemes.SquareCaption ? 1 : 0;

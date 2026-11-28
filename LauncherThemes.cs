@@ -9,7 +9,7 @@ internal static class LauncherThemes
     private const string Windows311Id = "windows-3.11";
 
     internal sealed record Option(string Id, string Name, Look Appearance, Palette Colors);
-    internal enum Look { Dark, Light, Windows311, Dos }
+    internal enum Look { Dark, Light, Windows311, Dos, Masters }
 
     internal sealed record Palette(
         string Canvas, string Sidebar, string Surface, string Input, string Stroke, string Hover, string Selected,
@@ -37,11 +37,14 @@ internal static class LauncherThemes
             "242629", "1C1E20", "2D3034", "242629", "5D6268", "393C40", "542D33",
             "FFFFFF", "C9CBCD", "9D0005", "AF1117", "C4262B", "FFFFFF", "FF9985", "FF9399")),
         new(Windows311Id, "Windows 3.11", Look.Windows311, new(
-            "C0C0C0", "D8D8D8", "C0C0C0", "FFFFFF", "000000", "D4D4D4", "000080",
+            "FFFFFF", "C0C0C0", "C0C0C0", "FFFFFF", "000000", "C0C0C0", "000080",
             "000000", "3E3E3E", "C0C0C0", "D4D4D4", "000080", "000000", "800000", "000080", "FFFFFF")),
         new("ms-dos", "MS-DOS 6.22", Look.Dos, new(
-            "000000", "000000", "000000", "000000", "555555", "252525", "AAAAAA",
-            "AAAAAA", "AAAAAA", "AAAAAA", "FFFFFF", "FFFFFF", "000000", "FFFFFF", "FFFFFF", "000000"))
+            "000000", "000000", "000000", "000000", "555555", "555555", "AAAAAA",
+            "AAAAAA", "AAAAAA", "AAAAAA", "FFFFFF", "FFFFFF", "000000", "FFFFFF", "FFFFFF", "000000")),
+        new("masters-of-doom", "Masters of Doom", Look.Masters, new(
+            "0000AA", "0000AA", "0000AA", "000000", "5555FF", "0000AA", "AA0000",
+            "FFFFFF", "AAAAAA", "AAAAAA", "FFFFFF", "FFFF55", "780000", "FF5555", "FFFF55", "FFFFFF"))
     ];
 
     private static readonly string[] RoundedCorners =
@@ -51,17 +54,19 @@ internal static class LauncherThemes
     ];
 
     private static ResourceDictionary? appliedPalette;
+    private static ResourceDictionary? mastersConfigurationColors;
     internal static IReadOnlyList<Option> Options => Presets;
     internal static Option Current { get; private set; } = Presets[0];
     internal static bool DarkCaption => Current.Appearance != Look.Light;
-    internal static bool SquareCaption => Current.Appearance is Look.Dos or Look.Windows311;
-    internal static Color CaptionBackground => ReadColor(Current.Appearance switch
-    {
-        Look.Windows311 => "000080",
-        _ => Current.Colors.Sidebar
-    });
-    internal static Color CaptionForeground => ReadColor(Current.Appearance == Look.Windows311
-        ? "FFFFFF" : Current.Colors.Ink);
+    internal static bool SquareCaption => Current.Appearance == Look.Windows311 || TextMode;
+    internal static double MinimumWindowWidth => TextMode ? 876 : 0;
+    private static bool TextMode => Current.Appearance is Look.Dos or Look.Masters;
+    internal static Color CaptionBackground(bool active) => ReadColor(Current.Appearance == Look.Windows311
+        ? active ? "000080" : "FFFFFF"
+        : Current.Colors.Sidebar);
+    internal static Color CaptionForeground(bool active) => ReadColor(Current.Appearance == Look.Windows311
+        ? active ? "FFFFFF" : "000000"
+        : Current.Colors.Ink);
 
     internal static void Apply(string? id)
     {
@@ -76,12 +81,18 @@ internal static class LauncherThemes
         Brush("Canvas", palette.Canvas);
         Brush("SideRail", palette.Sidebar);
         Brush("Surface", palette.Surface);
+        Brush("LaunchWorkspace", palette.Surface);
+        Brush("CardBackground", palette.Surface);
         Brush("Input", palette.Input);
+        Brush("InputInk", palette.Ink);
+        Brush("LibraryListBackground", palette.Input);
+        Brush("LibraryListInk", palette.Ink);
+        Brush("ButtonInk", palette.Ink);
         Brush("Stroke", palette.Stroke);
         Brush("Hover", palette.Hover);
         Brush("Selected", palette.Selected);
         Brush("Ink", palette.Ink);
-        Brush("HeadingInk", Current.Appearance == Look.Dos ? "FFFFFF" : palette.Ink);
+        Brush("HeadingInk", Current.Appearance switch { Look.Dos => "FFFFFF", Look.Masters => "FFFF55", _ => palette.Ink });
         Brush("Muted", palette.Muted);
         Brush("Accent", palette.Accent);
         Brush("AccentHover", palette.AccentHover);
@@ -96,12 +107,15 @@ internal static class LauncherThemes
         Brush("Error", palette.Error);
         Brush("MenuBackground", Current.Appearance == Look.Windows311 ? palette.Input : palette.Surface);
         Brush("DropdownBackground", Current.Appearance == Look.Windows311 ? palette.Input : palette.Surface);
+        Brush("LauncherScrollThumb", palette.Stroke);
+        Brush("LauncherScrollThumbHover", palette.Muted);
+        Brush("ScrollArrowBackground", palette.Surface);
+        Brush("ScrollArrowInk", palette.Ink);
 
         if (SquareCaption)
         {
             foreach (var key in RoundedCorners)
                 resources[key] = new CornerRadius(0);
-            resources["CheckGlyph"] = Current.Appearance switch { Look.Windows311 => "×", Look.Dos => "X", _ => "✓" };
             resources["DropdownAnimation"] = System.Windows.Controls.Primitives.PopupAnimation.None;
             Brush("CheckedBox", palette.Input);
             Brush("Checkmark", palette.Ink);
@@ -109,33 +123,84 @@ internal static class LauncherThemes
         if (Current.Appearance == Look.Windows311)
         {
             resources["InterfaceFont"] = new FontFamily("Microsoft Sans Serif");
+            resources["InterfaceTextRendering"] = TextRenderingMode.Aliased;
+            resources["InterfaceTextFormatting"] = TextFormattingMode.Display;
             resources["WindowHeadingSize"] = 19d;
             resources["SectionHeadingSize"] = 16d;
             resources["LaunchHeadingSize"] = 16d;
+            resources["EmptyStateHeadingSize"] = 16d;
             resources["BevelVisibility"] = Visibility.Visible;
             resources["ModernDropVisibility"] = Visibility.Collapsed;
             resources["ClassicFocusVisibility"] = Visibility.Visible;
+            resources["ModernCheckVisibility"] = Visibility.Collapsed;
             resources["CheckmarkSize"] = 13d;
+            resources["ButtonPressedOpacity"] = 1d;
+            resources["MenuPadding"] = new Thickness(1);
+            resources["MenuItemPadding"] = new Thickness(6, 3, 6, 3);
+            resources["MenuSeparatorMargin"] = new Thickness(3, 2, 3, 2);
+            resources["LauncherScrollBarSize"] = 16d;
+            resources["LauncherScrollThumbInset"] = new Thickness(0);
             Brush("BevelShadow", "808080");
-            resources["CornerSecondary"] = new CornerRadius(2);
-            resources["CornerButton"] = new CornerRadius(2);
+            Brush("LaunchWorkspace", palette.Canvas);
+            Brush("CardBackground", palette.Canvas);
+            Brush("ToolbarBackground", palette.Surface);
+            Brush("LaunchSecondaryBackground", palette.Surface);
+            Brush("LauncherScrollTrack", "DFDFDF");
+            Brush("LauncherScrollThumb", palette.Surface);
+            Brush("LauncherScrollThumbHover", palette.Surface);
+            Brush("LauncherScrollThumbBorder", palette.Stroke);
         }
-        if (Current.Appearance == Look.Dos)
+        if (TextMode)
         {
             var font = new FontFamily(new Uri("pack://application:,,,/MicroDoomLauncher667;component/"),
                 "./Assets/Fonts/#PxPlus IBM VGA 9x16, Lucida Console");
             resources["InterfaceFont"] = font;
             resources["CommandFont"] = font;
             resources["InterfaceTextRendering"] = TextRenderingMode.Aliased;
+            resources["InterfaceTextFormatting"] = TextFormattingMode.Display;
             resources["InterfaceSemibold"] = FontWeights.Normal;
             resources["InterfaceBold"] = FontWeights.Normal;
+            resources["InterfaceBodySize"] = 16d;
+            resources["InterfaceLabelSize"] = 16d;
+            resources["InterfaceDetailSize"] = 16d;
             resources["WindowHeadingSize"] = 16d;
             resources["SectionHeadingSize"] = 16d;
             resources["LaunchHeadingSize"] = 16d;
+            resources["EmptyStateHeadingSize"] = 16d;
+            resources["ModCheckboxWidth"] = 32d;
+            resources["ModsColumnWidth"] = new GridLength(1, GridUnitType.Star);
+            resources["GameSetupColumnWidth"] = new GridLength(1.04, GridUnitType.Star);
             resources["ThemeIconsVisibility"] = Visibility.Collapsed;
-            resources["CommandPromptVisibility"] = Visibility.Visible;
-            resources["TerminalButtonVisibility"] = Visibility.Visible;
-            resources["ArgumentPadding"] = new Thickness(27, 4, 9, 4);
+            resources["TerminalGlyphVisibility"] = Visibility.Visible;
+            resources["ButtonPressedOpacity"] = 1d;
+        }
+        if (Current.Appearance == Look.Dos)
+        {
+            resources["TerminalPromptVisibility"] = Visibility.Visible;
+            resources["ArgumentPadding"] = new Thickness(28, 4, 9, 4);
+        }
+        if (Current.Appearance == Look.Masters)
+        {
+            resources["BevelVisibility"] = Visibility.Visible;
+            resources["ModernDropVisibility"] = Visibility.Collapsed;
+            resources["MastersPanelMarkerVisibility"] = Visibility.Visible;
+            resources["TerminalCheckedText"] = "[■]";
+            resources["LaunchSecondaryPadding"] = new Thickness(4, 4, 4, 4);
+            resources["RaisedLightSides"] = new Thickness(0, 1, 1, 0);
+            resources["RaisedShadeSides"] = new Thickness(1, 0, 0, 1);
+            resources["LauncherScrollBarSize"] = 16d;
+            resources["LauncherScrollThumbInset"] = new Thickness(0);
+            Brush("BevelLight", "5555FF");
+            Brush("BevelShadow", "000000");
+            Brush("ButtonInk", "FFFF55");
+            Brush("InputInk", "AAAAAA");
+            Brush("DropdownBackground", palette.Canvas);
+            Brush("LauncherScrollTrack", palette.Input);
+            Brush("LauncherScrollThumb", "AAAAAA");
+            Brush("LauncherScrollThumbHover", "FFFFFF");
+            Brush("LauncherScrollThumbBorder", palette.Input);
+            Brush("ScrollArrowBackground", palette.Input);
+            Brush("ScrollArrowInk", "FFFFFF");
         }
 
         var dictionaries = application.Resources.MergedDictionaries;
@@ -146,7 +211,59 @@ internal static class LauncherThemes
             dictionaries[previousIndex] = resources;
         appliedPalette = resources;
 
-        void Brush(string key, string hex) => resources[key] = new SolidColorBrush(ReadColor(hex));
+        void Brush(string key, string hex) => resources[key] = ThemeBrush(hex);
+    }
+
+    internal static void ApplyConfigurationColors(FrameworkElement surface)
+    {
+        var dictionaries = surface.Resources.MergedDictionaries;
+        if (Current.Appearance == Look.Masters)
+        {
+            mastersConfigurationColors ??= CreateMastersConfigurationColors();
+            if (!dictionaries.Contains(mastersConfigurationColors))
+                dictionaries.Add(mastersConfigurationColors);
+        }
+        else if (mastersConfigurationColors is not null)
+        {
+            dictionaries.Remove(mastersConfigurationColors);
+        }
+    }
+
+    private static ResourceDictionary CreateMastersConfigurationColors()
+    {
+        var gray = ThemeBrush("AAAAAA");
+        var blue = ThemeBrush("000080");
+        var black = ThemeBrush("000000");
+        var red = ThemeBrush("780000");
+        return new()
+        {
+            ["Canvas"] = gray,
+            ["Surface"] = gray,
+            ["CardBackground"] = gray,
+            ["ToolbarBackground"] = gray,
+            ["HeadingInk"] = blue,
+            ["Ink"] = blue,
+            ["LibraryListInk"] = black,
+            ["LibraryListBackground"] = gray,
+            ["InputInk"] = gray,
+            ["Muted"] = ThemeBrush("242424"),
+            ["ButtonInk"] = red,
+            ["Error"] = red,
+            ["Stroke"] = black,
+            ["Hover"] = ThemeBrush("D5D5D5"),
+            ["AccentBlue"] = blue,
+            ["AccentText"] = blue,
+            ["MenuBackground"] = gray,
+            ["DropdownBackground"] = gray,
+            ["BevelLight"] = ThemeBrush("FFFFFF")
+        };
+    }
+
+    private static SolidColorBrush ThemeBrush(string hex)
+    {
+        var brush = new SolidColorBrush(ReadColor(hex));
+        brush.Freeze();
+        return brush;
     }
 
     private static Color ReadColor(string hex) => (Color)ColorConverter.ConvertFromString("#" + hex);

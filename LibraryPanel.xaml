@@ -8,7 +8,8 @@
                     <ContentControl Content="{Binding}" Style="{StaticResource VersionContent}"/>
                     <TextBlock Text="{Binding Name}" FontWeight="{DynamicResource InterfaceSemibold}" TextTrimming="CharacterEllipsis"/>
                 </DockPanel>
-                <TextBlock x:Name="EntryPath" Text="{Binding Path}" FontSize="11" Foreground="{DynamicResource Muted}" TextTrimming="CharacterEllipsis"
+                <TextBlock x:Name="EntryPath" Text="{Binding Path}" FontSize="{DynamicResource InterfaceDetailSize}"
+                           Foreground="{DynamicResource Muted}" TextTrimming="CharacterEllipsis"
                            Visibility="{Binding PathsVisible, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BooleanVisibility}}"/>
             </StackPanel>
             <DataTemplate.Triggers>
@@ -27,10 +28,11 @@
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
             <TextBlock Text="{Binding Header, ElementName=Panel}" Style="{StaticResource SectionTitle}" Margin="0,0,0,12"/>
-            <Border Grid.Row="1" Background="{DynamicResource Input}" BorderBrush="{DynamicResource Stroke}" BorderThickness="1"
+            <Border Grid.Row="1" Background="{DynamicResource LibraryListBackground}" BorderBrush="{DynamicResource Stroke}" BorderThickness="1"
                     CornerRadius="{DynamicResource CornerButton}" Padding="3" AllowDrop="True" DragOver="OnDragOver" Drop="OnDrop">
                 <Grid>
-                    <ListBox x:Name="List" ItemTemplate="{StaticResource EntryRow}" SelectionChanged="SelectionChanged" MouseDoubleClick="Edit"
+                    <ListBox x:Name="List" Foreground="{DynamicResource LibraryListInk}" ItemTemplate="{StaticResource EntryRow}"
+                             SelectionChanged="SelectionChanged" MouseDoubleClick="Edit"
                              AutomationProperties.Name="{Binding Header, ElementName=Panel}"/>
                     <Control Style="{StaticResource ControlBevel}" Tag="True"/>
                     <TextBlock x:Name="Empty" Text="{Binding EmptyText, ElementName=Panel}" Style="{StaticResource MutedText}"

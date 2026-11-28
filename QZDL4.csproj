@@ -11,7 +11,7 @@
     <Description>Micro Doom Launcher 667</Description>
     <AssemblyTitle>Micro Doom Launcher 667</AssemblyTitle>
     <NeutralLanguage>en</NeutralLanguage>
-    <Version>1.5.3</Version>
+    <Version>1.5.4</Version>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\MicroDoomLauncher667.ico</ApplicationIcon>
   </PropertyGroup>
