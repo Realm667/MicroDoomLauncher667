@@ -443,13 +443,13 @@
     </Style>
     <Style x:Key="LaunchTabItem" TargetType="TabItem">
         <Setter Property="Foreground" Value="{StaticResource Ink}"/>
-        <Setter Property="Margin" Value="0,0,5,0"/>
+        <Setter Property="Margin" Value="0,0,3,0"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="TabItem">
-                    <Border x:Name="TabSurface" Background="{StaticResource Surface}" BorderBrush="{StaticResource Stroke}"
-                            BorderThickness="1" CornerRadius="6" MinHeight="30" Padding="3,0">
+                    <Border x:Name="TabSurface" Background="{StaticResource Input}" BorderBrush="{StaticResource Stroke}"
+                            BorderThickness="1" CornerRadius="7,7,0,0" MinHeight="30" Padding="9,0,3,0">
                         <ContentPresenter ContentSource="Header" VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
@@ -457,8 +457,10 @@
                             <Setter TargetName="TabSurface" Property="Background" Value="{StaticResource Hover}"/>
                         </Trigger>
                         <Trigger Property="IsSelected" Value="True">
-                            <Setter TargetName="TabSurface" Property="Background" Value="{StaticResource Selected}"/>
-                            <Setter TargetName="TabSurface" Property="BorderBrush" Value="{StaticResource AccentBlue}"/>
+                            <Setter TargetName="TabSurface" Property="Background" Value="{StaticResource Canvas}"/>
+                            <Setter TargetName="TabSurface" Property="BorderBrush" Value="{StaticResource Accent}"/>
+                            <Setter TargetName="TabSurface" Property="BorderThickness" Value="1,1,1,0"/>
+                            <Setter Property="FontWeight" Value="SemiBold"/>
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
                             <Setter TargetName="TabSurface" Property="BorderBrush" Value="{StaticResource Accent}"/>

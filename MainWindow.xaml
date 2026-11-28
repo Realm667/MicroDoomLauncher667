@@ -31,13 +31,12 @@
         <DataTemplate x:Key="LaunchTabHeader">
             <Grid>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="24"/>
                     <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="24"/>
+                    <ColumnDefinition Width="20"/>
                 </Grid.ColumnDefinitions>
-                <TextBlock Grid.Column="1" Text="{Binding}" VerticalAlignment="Center" TextAlignment="Center"
+                <TextBlock Text="{Binding}" VerticalAlignment="Center" Margin="0,0,2,0"
                            MaxWidth="150" TextTrimming="CharacterEllipsis" ToolTip="{Binding}"/>
-                <Button Grid.Column="2" Width="24" MinHeight="24" Padding="0" VerticalAlignment="Center"
+                <Button Grid.Column="1" Width="20" MinHeight="22" Padding="0" VerticalAlignment="Center"
                         HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                         Background="Transparent" BorderBrush="Transparent"
                         Click="CloseLaunchTab" ToolTip="{DynamicResource Loc.CloseLaunchTab}"
@@ -130,7 +129,9 @@
                     <ColumnDefinition Width="14"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
-                <DockPanel Grid.ColumnSpan="3" Margin="0,0,0,9">
+                <Border x:Name="TabRule" Grid.ColumnSpan="3" Height="1" VerticalAlignment="Bottom"
+                        Background="{StaticResource Stroke}" IsHitTestVisible="False"/>
+                <DockPanel Grid.ColumnSpan="3">
                     <Button x:Name="NewTabButton" DockPanel.Dock="Right" Width="34" Height="30" MinHeight="30" Padding="0"
                             VerticalAlignment="Top" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                             Margin="6,0,0,0" Click="NewLaunchTab"
@@ -160,7 +161,7 @@
                         </TabControl>
                     </ScrollViewer>
                 </DockPanel>
-                <Border Grid.Row="1" Style="{StaticResource Card}">
+                <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0,8,0,0">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
@@ -209,7 +210,7 @@
                     </Grid>
                 </Border>
 
-                <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource Card}">
+                <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource Card}" Margin="0,8,0,0">
                     <ScrollViewer x:Name="GameSetupScroll" Style="{StaticResource LaunchScrollViewer}" VerticalScrollBarVisibility="Auto"
                                   HorizontalScrollBarVisibility="Disabled">
                         <StackPanel>
@@ -306,9 +307,10 @@
 
         <Border Grid.Column="1" Grid.Row="2" BorderBrush="{StaticResource Stroke}" BorderThickness="0,1,0,0">
             <DockPanel Margin="18,0" LastChildFill="True" VerticalAlignment="Center">
-                <Button x:Name="LaunchButton" Style="{StaticResource Primary}" Padding="18,6" MinWidth="133"
+                <Button x:Name="LaunchButton" Style="{StaticResource Primary}" Padding="18,6" MinWidth="133" MinHeight="33" VerticalAlignment="Center"
                         DockPanel.Dock="Right" Click="Launch" ToolTip="{DynamicResource Loc.PlayHint}"/>
-                <Button Content="{DynamicResource Loc.Command}" DockPanel.Dock="Right" Click="PreviewCommand" Margin="0,0,9,0" Padding="12,6" VerticalAlignment="Center"/>
+                <Button x:Name="LaunchCommandButton" Content="{DynamicResource Loc.Command}" DockPanel.Dock="Right" Click="PreviewCommand"
+                        Margin="0,0,9,0" Padding="12,6" VerticalAlignment="Center"/>
                 <TextBlock x:Name="Status" Style="{StaticResource MutedText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                            AutomationProperties.LiveSetting="Polite" Margin="0,0,12,0"/>
             </DockPanel>
