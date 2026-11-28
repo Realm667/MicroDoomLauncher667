@@ -5,7 +5,7 @@ namespace QZDL4;
 
 internal static class LauncherThemes
 {
-    internal const string DefaultId = "micro";
+    internal const string DefaultId = "dark";
     private const string Windows311Id = "windows-3.11";
 
     internal sealed record Option(string Id, string Name, Look Appearance, Palette Colors);
@@ -18,10 +18,7 @@ internal static class LauncherThemes
 
     private static readonly Option[] Presets =
     [
-        new(DefaultId, "Micro Doom 667", Look.Dark, new(
-            "1B1D1F", "111214", "222426", "191B1D", "383B3D", "303335", "243541",
-            "F4F2EF", "B1ACA6", "4CAA9F", "44998F", "3F81AC", "071013", "FF9B91")),
-        new("dark", "Dark", Look.Dark, new(
+        new(DefaultId, "Dark", Look.Dark, new(
             "111114", "0E0E11", "1B1B1F", "141418", "46464C", "2A2A30", "19383A",
             "FFFFFF", "B9B9BE", "28A1A0", "229391", "28A1A0", "0B1415", "F78B78")),
         new("light", "Light", Look.Light, new(
