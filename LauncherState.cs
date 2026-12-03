@@ -15,7 +15,9 @@ public sealed class LibraryEntry(string name, string path, string? manualVersion
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? ManualVersion { get; } = string.IsNullOrWhiteSpace(manualVersion) ? null : manualVersion.Trim();
     internal DetectedRelease? DetectedRelease { get; private set; }
-    internal string? DetectedVersion => DetectedRelease?.Version;
+    internal string? DetectedVersion => DetectedRelease?.BaseVersion is { } baseVersion
+        ? T("IwadBaseVersion", baseVersion)
+        : DetectedRelease?.Version;
 
     [JsonIgnore]
     public string? Version => DetectedVersion ?? ManualVersion;
@@ -24,17 +26,33 @@ public sealed class LibraryEntry(string name, string path, string? manualVersion
     public bool HasDetectedEdition => DetectedRelease?.Edition is not null;
 
     [JsonIgnore]
-    public string? ReleaseLabel => DetectedRelease?.Edition is { } edition
-        ? Version is { } version ? $"{edition} {version}" : edition
-        : Version;
+    public string? ReleaseLabel
+    {
+        get
+        {
+            var edition = DetectedRelease?.Edition switch
+            {
+                "Heretic" => "Heretic Registered",
+                "Hexen" => "Hexen: Beyond Heretic",
+                "Hexen: Deathkings" => "Hexen: Deathkings of the Dark Citadel",
+                var catalogEdition => catalogEdition,
+            };
+            return edition is null ? Version : Version is { } version ? $"{edition} {version}" : edition;
+        }
+    }
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
     internal void SetDetectedRelease(DetectedRelease? release)
     {
         DetectedRelease = release;
-        PropertyChanged?.Invoke(this, new(nameof(Version)));
         PropertyChanged?.Invoke(this, new(nameof(HasDetectedEdition)));
+        RefreshVersionLabel();
+    }
+
+    internal void RefreshVersionLabel()
+    {
+        PropertyChanged?.Invoke(this, new(nameof(Version)));
         PropertyChanged?.Invoke(this, new(nameof(ReleaseLabel)));
     }
 }

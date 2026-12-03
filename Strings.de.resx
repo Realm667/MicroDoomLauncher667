@@ -77,6 +77,7 @@
   <data name="AddShortcut" xml:space="preserve"><value>Strg+D</value></data>
   <data name="Version" xml:space="preserve"><value>Version</value></data>
   <data name="UnknownVersion" xml:space="preserve"><value>Unbekannt</value></data>
+  <data name="IwadBaseVersion" xml:space="preserve"><value>Basis {0}</value></data>
   <data name="Apply" xml:space="preserve"><value>Übernehmen</value></data>
   <data name="Cancel" xml:space="preserve"><value>Abbrechen</value></data>
   <data name="Close" xml:space="preserve"><value>Schließen</value></data>

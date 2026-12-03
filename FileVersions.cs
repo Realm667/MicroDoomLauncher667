@@ -52,7 +52,7 @@ internal static class FileVersions
         if (!archive && !baseWad && !signature.SequenceEqual("PWAD"u8))
             return null;
 
-        var known = IwadCatalog.MatchHash(SHA1.HashData(stream));
+        var known = IwadCatalog.MatchHash(SHA1.HashData(stream), stream.Length);
         if (known is not null)
             return known;
 

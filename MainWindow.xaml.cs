@@ -620,7 +620,11 @@ public partial class MainWindow : Window
     private void ApplyLanguage(string? code)
     {
         if (code != Code)
+        {
             Use(code);
+            foreach (var entry in IwadsPanel.Entries)
+                entry.RefreshVersionLabel();
+        }
         Language = XmlLanguage.GetLanguage(Code);
         LanguageChoice.SelectedValue = Code;
     }
